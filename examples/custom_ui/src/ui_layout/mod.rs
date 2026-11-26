@@ -144,6 +144,38 @@ impl UIElement {
         self.sizing[1] = sizing;
     }
 
+    pub fn with_max_x(mut self, size: f32) -> Self {
+        self.max_override[0] = size;
+        self
+    }
+    pub fn set_max_x(&mut self, size: f32) {
+        self.max_override[0] = size;
+    }
+
+    pub fn with_min_x(mut self, size: f32) -> Self {
+        self.max_override[0] = size;
+        self
+    }
+    pub fn set_min_x(&mut self, size: f32) {
+        self.max_override[0] = size;
+    }
+
+    pub fn with_max_y(mut self, size: f32) -> Self {
+        self.max_override[1] = size;
+        self
+    }
+    pub fn set_max_y(&mut self, size: f32) {
+        self.max_override[1] = size;
+    }
+
+    pub fn with_min_y(mut self, size: f32) -> Self {
+        self.max_override[1] = size;
+        self
+    }
+    pub fn set_min_y(&mut self, size: f32) {
+        self.max_override[1] = size;
+    }
+
     pub fn with_background_color(mut self, background_color: Vec4) -> Self {
         self.background_color = background_color;
         self
