@@ -307,8 +307,13 @@ impl UILayouter {
             let override_min = element.min_override[i];
             let override_max = element.max_override[i];
 
-            self.elems[elem].min[i] = sizing_min.max(override_min);
-            self.elems[elem].max[i] = sizing_max.min(override_max);
+            let min = sizing_min.clamp(override_min, override_max);
+            let max = sizing_max.clamp(override_min, override_max);
+
+            debug_assert!(min <= max);
+
+            self.elems[elem].min[i] = min;
+            self.elems[elem].max[i] = max;
         }
     }
 
@@ -440,8 +445,14 @@ impl UILayouter {
             } else {
                 // fill up all available space
                 for &child_index in growable.iter() {
-                    let content_size = element.content_size(axis);
-                    self.elems[child_index].size[i] = content_size;
+                    let mut new_size = content_size;
+
+                    let child = &self.elems[child_index];
+                    if new_size > child.max[i] {
+                        new_size = child.max[i];
+                    }
+
+                    self.elems[child_index].size[i] = new_size;
                 }
             }
 

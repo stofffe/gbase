@@ -1124,7 +1124,7 @@ fn text_with_padding() {
     let wrapped_text_height = measurer.char_height * 3.0;
     let padding = Padding::all(10.0);
 
-    let elem = UIElement::new()
+    let elem1 = UIElement::new()
         .with_sizing_x(Fixed(100.0))
         .with_sizing_y(Fit)
         .with_text(text)
@@ -1135,41 +1135,11 @@ fn text_with_padding() {
 
     // size
 
-    assert_eq!(layouter.get_element(&elem).size[0], 100.0);
+    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
     assert_eq!(
-        layouter.get_element(&elem).size[1],
+        layouter.get_element(&elem1).size[1],
         wrapped_text_height + padding.vertical_sum(),
     );
-    // assert_eq!(
-    //     layouter.get_element(&elem1).size[1],
-    //     wrapped_text_height + text_padding.vertical_sum() + fixed_padding.vertical_sum() // because fit
-    // ); // expected 90 got 70
-    //
-    // assert_eq!(
-    //     layouter.get_element(&elem2).size[0],
-    //     100.0 - text_padding.horizontal_sum()
-    // );
-    // assert_eq!(
-    //     layouter.get_element(&elem2).size[1],
-    //     wrapped_text_height + text_padding.vertical_sum()
-    // );
-    //
-    // // pos
-    //
-    // assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    // assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    //
-    // assert_eq!(layouter.get_element(&elem2).pos[0], fixed_padding.left);
-    // assert_eq!(layouter.get_element(&elem2).pos[1], fixed_padding.top);
-    //
-    // assert_eq!(
-    //     layouter.get_element(&elem2).content_pos(Axis::X),
-    //     fixed_padding.left + text_padding.left
-    // );
-    // assert_eq!(
-    //     layouter.get_element(&elem2).content_pos(Axis::Y),
-    //     fixed_padding.top + text_padding.top
-    // );
 }
 
 #[test]
@@ -1233,3 +1203,124 @@ fn text_with_padding_in_fixed_with_padding() {
         fixed_padding.top + text_padding.top
     );
 }
+
+//
+// Max override
+//
+
+#[test]
+fn fixed_larger_than_max_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let elem1 = UIElement::new()
+        .with_sizing_x(Fixed(400.0))
+        .with_sizing_y(Fixed(600.0))
+        .with_max_x(180.0)
+        .with_max_y(220.0)
+        .draw(&mut layouter);
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 220.0); // 1000
+}
+
+#[test]
+fn fit_larger_than_max_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let elem1 = UIElement::new()
+        .with_sizing_x(Fit)
+        .with_sizing_y(Fit)
+        .with_max_x(180.0)
+        .with_max_y(220.0)
+        .draw(&mut layouter);
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 0.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 0.0);
+}
+
+#[test]
+fn grow_larger_than_max_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let elem1 = UIElement::new()
+        .with_sizing_x(Grow)
+        .with_sizing_y(Grow)
+        .with_max_x(180.0)
+        .with_max_y(220.0)
+        .draw(&mut layouter);
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 220.0);
+}
+
+#[test]
+fn percent_larger_than_max_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let elem1 = UIElement::new()
+        .with_sizing_x(Percent(0.5)) // 500
+        .with_sizing_y(Percent(0.3)) // 300
+        .with_max_x(180.0)
+        .with_max_y(220.0)
+        .draw(&mut layouter);
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 220.0);
+}
+
+#[test]
+fn fixed_in_fit_larger_than_max_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let (elem1, elem2) = UIElement::new()
+        .with_sizing_x(Fit)
+        .with_sizing_y(Fit)
+        .with_max_x(180.0)
+        .with_max_y(220.0)
+        .draw_with_children(&mut layouter, |layouter| {
+            UIElement::new()
+                .with_sizing_x(Fixed(300.0))
+                .with_sizing_y(Fixed(400.0))
+                .draw(layouter)
+        });
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 220.0);
+
+    // parent bounds should not affect child with fixed size
+    assert_eq!(layouter.get_element(&elem2).size[0], 300.0);
+    assert_eq!(layouter.get_element(&elem2).size[1], 400.0);
+}
+
+// #[test]
+// fn fixed_smaller_than_max_size() {
+//     let mut layouter = UILayouter::new();
+//     let mut measurer = TestTextMeasurer::new();
+//
+//     let elem1 = UIElement::new()
+//         .with_sizing_x(Fixed(200.0))
+//         .with_sizing_y(Fixed(300.0))
+//         .with_max_x(180.0)
+//         .with_max_y(220.0)
+//         .draw(&mut layouter);
+//
+//     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+//
+//     assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
+//     assert_eq!(layouter.get_element(&elem1).size[1], 220.0);
+// }
