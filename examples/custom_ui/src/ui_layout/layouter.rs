@@ -126,7 +126,7 @@ impl UILayouter {
 
     // Sets the intrinsic size, the size the content naturally wants regardless of sizing mode
     //
-    /// Children need to be ready before parent so do REVERSE DFS
+    /// Children need to be ready before parent due to children content mode so do REVERSE DFS
     fn intrinsic_pass(&mut self, axis: Axis, text_measurer: &mut impl TextMeasurer) {
         let i = match axis {
             Axis::X => 0,
@@ -222,9 +222,9 @@ impl UILayouter {
         }
     }
 
-    /// Sets the fixed and fit sizing based on intrinsic sizes
+    /// Sets the constraint size by using the intrinsic size, sizing mode and override min/max
     ///
-    /// Iterates DFS so parent is always processed before child
+    /// Children need to be ready before parent due to fit sizing mode so do REVERSE DFS
     fn constraint_pass(&mut self, axis: Axis) {
         let i = match axis {
             Axis::X => 0,
@@ -312,6 +312,9 @@ impl UILayouter {
         }
     }
 
+    /// Set the size of elements using fixed and fit sizing mode
+    ///
+    /// Only uses calculated constraints so iteration order doesnt matter, therefore do normal DFS
     fn fixed_fit_pass(&mut self, axis: Axis) {
         let i = match axis {
             Axis::X => 0,
