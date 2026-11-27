@@ -1307,20 +1307,94 @@ fn fixed_in_fit_larger_than_max_size() {
     assert_eq!(layouter.get_element(&elem2).size[1], 400.0);
 }
 
-// #[test]
-// fn fixed_smaller_than_max_size() {
-//     let mut layouter = UILayouter::new();
-//     let mut measurer = TestTextMeasurer::new();
 //
-//     let elem1 = UIElement::new()
-//         .with_sizing_x(Fixed(200.0))
-//         .with_sizing_y(Fixed(300.0))
-//         .with_max_x(180.0)
-//         .with_max_y(220.0)
-//         .draw(&mut layouter);
+// Min size
 //
-//     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
-//
-//     assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
-//     assert_eq!(layouter.get_element(&elem1).size[1], 220.0);
-// }
+
+#[test]
+fn fixed_smaller_than_min_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let elem1 = UIElement::new()
+        .with_sizing_x(Fixed(100.0))
+        .with_sizing_y(Fixed(200.0))
+        .with_min_x(250.0)
+        .with_min_y(320.0)
+        .draw(&mut layouter);
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 250.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 320.0);
+}
+
+#[test]
+fn fit_smaller_than_min_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let elem1 = UIElement::new()
+        .with_sizing_x(Fit)
+        .with_sizing_y(Fit)
+        .with_min_x(250.0)
+        .with_min_y(320.0)
+        .draw(&mut layouter);
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 250.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 320.0);
+}
+
+#[test]
+fn percent_smaller_than_min_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let (elem1, elem2) = UIElement::new()
+        .with_sizing_x(Fixed(100.0))
+        .with_sizing_y(Fixed(100.0))
+        .draw_with_children(&mut layouter, |layouter| {
+            UIElement::new()
+                .with_sizing_x(Percent(0.7))
+                .with_sizing_y(Percent(0.8))
+                .with_min_x(250.0)
+                .with_min_y(320.0)
+                .draw(layouter)
+        });
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 100.0);
+
+    assert_eq!(layouter.get_element(&elem2).size[0], 250.0);
+    assert_eq!(layouter.get_element(&elem2).size[1], 320.0);
+}
+
+#[test]
+fn grow_smaller_than_min_size() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let (elem1, elem2) = UIElement::new()
+        .with_sizing_x(Fixed(100.0))
+        .with_sizing_y(Fixed(100.0))
+        .draw_with_children(&mut layouter, |layouter| {
+            UIElement::new()
+                .with_sizing_x(Grow)
+                .with_sizing_y(Grow)
+                .with_min_x(250.0)
+                .with_min_y(320.0)
+                .draw(layouter)
+        });
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 100.0);
+
+    assert_eq!(layouter.get_element(&elem2).size[0], 250.0);
+    assert_eq!(layouter.get_element(&elem2).size[1], 320.0);
+}

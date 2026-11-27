@@ -310,8 +310,6 @@ impl UILayouter {
             let min = sizing_min.clamp(override_min, override_max);
             let max = sizing_max.clamp(override_min, override_max);
 
-            debug_assert!(min <= max);
-
             self.elems[elem].min[i] = min;
             self.elems[elem].max[i] = max;
         }
@@ -365,10 +363,9 @@ impl UILayouter {
                 if let Sizing::Percent(p) = self.elems[child].sizing[i] {
                     let child_size = content_size * p;
 
-                    let child_override_min = self.elems[child].min_override[i];
-                    let child_override_max = self.elems[child].max_override[i];
-                    self.elems[child].size[i] =
-                        child_size.clamp(child_override_min, child_override_max);
+                    let min = self.elems[child].min[i];
+                    let max = self.elems[child].max[i];
+                    self.elems[child].size[i] = child_size.clamp(min, max);
                 }
             }
 
@@ -434,7 +431,7 @@ impl UILayouter {
                         }
 
                         let old_size = child.size[i];
-                        let new_size = (old_size + size_to_add).min(child.max[i]);
+                        let new_size = (old_size + size_to_add).clamp(child.min[i], child.max[i]);
 
                         self.elems[child_index].size[i] = new_size;
                         remaining_size -= new_size - old_size;
@@ -445,12 +442,9 @@ impl UILayouter {
             } else {
                 // fill up all available space
                 for &child_index in growable.iter() {
-                    let mut new_size = content_size;
-
                     let child = &self.elems[child_index];
-                    if new_size > child.max[i] {
-                        new_size = child.max[i];
-                    }
+
+                    let new_size = content_size.clamp(child.min[i], child.max[i]);
 
                     self.elems[child_index].size[i] = new_size;
                 }
