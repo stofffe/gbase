@@ -4,7 +4,8 @@ use gbase_utils::image::imageops::colorops::contrast_in_place;
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
-        Axis, ContentType, LayoutDirection, Sizing, TextInfo, UIElement, UIElementId, ROOT_ELEMENT,
+        Alignment, Axis, ContentType, LayoutDirection, Sizing, TextInfo, UIElement, UIElementId,
+        ROOT_ELEMENT,
     },
 };
 
@@ -526,21 +527,69 @@ impl UILayouter {
             let y = element.pos[1] + element.padding.top;
 
             let child_gap = element.child_gap;
-            let mut offset = 0.0;
 
             match element.layout_direction {
                 LayoutDirection::LeftToRight => {
-                    for child in element.children.clone().into_iter() {
-                        self.elems[child].pos[0] = x + offset;
-                        self.elems[child].pos[1] = y;
-                        offset += self.elems[child].size[0] + child_gap;
+                    // calculate remaingin size by removing child gap and children sizes
+                    let mut remaining_size = element.content_size(Axis::X);
+                    remaining_size -=
+                        (element.children.len().saturating_sub(1)) as f32 * element.child_gap;
+                    for &child in element.children.iter() {
+                        remaining_size -= self.elems[child].size[0];
+                    }
+
+                    let mut main_axis_offset = match element.alignment[0] {
+                        Alignment::Start => 0.0,
+                        Alignment::Center => remaining_size / 2.0,
+                        Alignment::End => remaining_size,
+                    };
+
+                    // calculate positions
+                    for child_index in element.children.clone().into_iter() {
+                        // cross axis alignment needs to be calculated per element
+                        let remaining_size = self.elems[elem].content_size(Axis::Y)
+                            - self.elems[child_index].size[1];
+
+                        let cross_axis_offset = match self.elems[elem].alignment[1] {
+                            Alignment::Start => 0.0,
+                            Alignment::Center => remaining_size / 2.0,
+                            Alignment::End => remaining_size,
+                        };
+
+                        self.elems[child_index].pos[0] = x + main_axis_offset;
+                        self.elems[child_index].pos[1] = y + cross_axis_offset;
+
+                        main_axis_offset += self.elems[child_index].size[0] + child_gap;
                     }
                 }
                 LayoutDirection::TopToBottom => {
-                    for child in element.children.clone().into_iter() {
-                        self.elems[child].pos[0] = x;
-                        self.elems[child].pos[1] = y + offset;
-                        offset += self.elems[child].size[1] + child_gap;
+                    let mut remaining_size = element.content_size(Axis::Y);
+                    remaining_size -=
+                        (element.children.len().saturating_sub(1)) as f32 * element.child_gap;
+                    for &child in element.children.iter() {
+                        remaining_size -= self.elems[child].size[1];
+                    }
+
+                    let mut main_axis_offset = match element.alignment[1] {
+                        Alignment::Start => 0.0,
+                        Alignment::Center => remaining_size / 2.0,
+                        Alignment::End => remaining_size,
+                    };
+
+                    for child_index in element.children.clone().into_iter() {
+                        // cross axis alignment needs to be calculated per element
+                        let remaining_size = self.elems[elem].content_size(Axis::X)
+                            - self.elems[child_index].size[0];
+
+                        let cross_axis_offset = match self.elems[elem].alignment[0] {
+                            Alignment::Start => 0.0,
+                            Alignment::Center => remaining_size / 2.0,
+                            Alignment::End => remaining_size,
+                        };
+
+                        self.elems[child_index].pos[0] = x + cross_axis_offset;
+                        self.elems[child_index].pos[1] = y + main_axis_offset;
+                        main_axis_offset += self.elems[child_index].size[1] + child_gap;
                     }
                 }
             }

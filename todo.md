@@ -3,7 +3,8 @@
         [] button
         [] slider
         [] text box
-    [] alignment
+    [/] alignment
+        [] make position pass handle axis 
     [] margin?
     [] add min_content version of Fit?
     [] evaluate builder vs element (interaction?)

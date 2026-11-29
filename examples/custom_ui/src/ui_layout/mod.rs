@@ -18,6 +18,7 @@ pub struct UIElement {
     // general
     content_type: ContentType,
     sizing: [Sizing; 2],
+    alignment: [Alignment; 2],
     padding: Padding,
     pub background_color: Vec4,
     min_override: [f32; 2],
@@ -50,6 +51,7 @@ impl UIElement {
             // general
             content_type: ContentType::Children,
             sizing: [Sizing::Fit, Sizing::Fit],
+            alignment: [Alignment::Start, Alignment::Start],
             padding: Padding {
                 top: 0.0,
                 bottom: 0.0,
@@ -142,6 +144,22 @@ impl UIElement {
     }
     pub fn set_sizing_y(&mut self, sizing: Sizing) {
         self.sizing[1] = sizing;
+    }
+
+    pub fn with_alignment_x(mut self, alignment: Alignment) -> Self {
+        self.alignment[0] = alignment;
+        self
+    }
+    pub fn set_alignment_x(&mut self, alignment: Alignment) {
+        self.alignment[0] = alignment;
+    }
+
+    pub fn with_alignment_y(mut self, alignment: Alignment) -> Self {
+        self.alignment[1] = alignment;
+        self
+    }
+    pub fn set_alignment_y(&mut self, alignment: Alignment) {
+        self.alignment[1] = alignment;
     }
 
     pub fn with_max_x(mut self, size: f32) -> Self {
@@ -292,6 +310,13 @@ pub enum Sizing {
 pub enum LayoutDirection {
     LeftToRight,
     TopToBottom,
+}
+
+#[derive(Debug, Clone)]
+pub enum Alignment {
+    Start,
+    Center,
+    End,
 }
 
 #[derive(Debug, Clone, Copy)]
