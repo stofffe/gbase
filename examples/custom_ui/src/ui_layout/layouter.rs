@@ -1,4 +1,5 @@
 use gbase::{render, winit::dpi::Size, Context};
+use gbase_utils::image::imageops::colorops::contrast_in_place;
 
 use crate::{
     ui_font::TextMeasurer,
@@ -369,155 +370,142 @@ impl UILayouter {
                 }
             }
 
-            // calculate remaining size (used for grow/shrink)
-            let mut remaining_size = content_size;
             let layout_dir_matches_axis = match axis {
                 Axis::X => matches!(element.layout_direction, LayoutDirection::LeftToRight),
                 Axis::Y => matches!(element.layout_direction, LayoutDirection::TopToBottom),
             };
+
+            // grow/shrink
             if layout_dir_matches_axis {
+                let mut remaining_size = content_size;
+
                 // remove gaps
                 remaining_size -=
                     (element.children.len().saturating_sub(1)) as f32 * element.child_gap;
+
                 // remove child sizes
                 for &child in element.children.iter() {
                     remaining_size -= self.elems[child].size[i];
                 }
-            }
 
-            let mut growable = Vec::new();
-            // grow children
-            for &child in element.children.iter() {
-                if let Sizing::Grow = self.elems[child].sizing[i] {
-                    growable.push(child)
-                }
-            }
-            if layout_dir_matches_axis {
-                // distribute remaining size
-                while remaining_size > 0.0 && !growable.is_empty() {
-                    // find smallest and second smallest elements sizes smallest and
-                    // seconds smallest doesnt have to be a single element each
-                    let mut smallest = f32::MAX;
-                    let mut second_smallest = f32::MAX;
-                    let mut smallest_count = 0;
-                    for &child in growable.iter() {
-                        let child_size = self.elems[child].size[i];
-                        if child_size < smallest {
-                            second_smallest = smallest;
-                            smallest = child_size;
-                            smallest_count = 1;
-                        } else if child_size == smallest {
-                            smallest_count += 1;
-                        } else if child_size < second_smallest {
-                            second_smallest = child_size;
+                // grow children
+                if remaining_size > 0.0 {
+                    let mut growable = Vec::new();
+                    for &child in element.children.iter() {
+                        if let Sizing::Grow = self.elems[child].sizing[i] {
+                            growable.push(child)
                         }
                     }
-
-                    // TODO: if max size is reached, pop from growable list
-
-                    // if there are multiple with the smallest size and there is not enough
-                    // to add to all of them, then distribute the remaining size
-                    let size_to_make_equal = second_smallest - smallest;
-                    let available_size_after_sharing = remaining_size / smallest_count as f32;
-                    let size_to_add = size_to_make_equal.min(available_size_after_sharing);
-
-                    // add size to smallest elements
-                    // remove element if reached its max size
-                    growable.retain(|&child_index| {
-                        let child = &self.elems[child_index];
-
-                        if child.size[i] != smallest {
-                            return true;
+                    // distribute remaining size
+                    while remaining_size > 0.0 && !growable.is_empty() {
+                        // find smallest and second smallest elements sizes smallest and
+                        // seconds smallest doesnt have to be a single element each
+                        let mut smallest = f32::MAX;
+                        let mut second_smallest = f32::MAX;
+                        let mut smallest_count = 0;
+                        for &child in growable.iter() {
+                            let child_size = self.elems[child].size[i];
+                            if child_size < smallest {
+                                second_smallest = smallest;
+                                smallest = child_size;
+                                smallest_count = 1;
+                            } else if child_size == smallest {
+                                smallest_count += 1;
+                            } else if child_size < second_smallest {
+                                second_smallest = child_size;
+                            }
                         }
 
-                        let old_size = child.size[i];
-                        let new_size = (old_size + size_to_add).clamp(child.min[i], child.max[i]);
+                        // if there are multiple with the smallest size and there is not enough
+                        // to add to all of them, then distribute the remaining size
+                        let size_to_make_equal = second_smallest - smallest;
+                        let available_size_after_sharing = remaining_size / smallest_count as f32;
+                        let size_to_add = size_to_make_equal.min(available_size_after_sharing);
 
-                        self.elems[child_index].size[i] = new_size;
-                        remaining_size -= new_size - old_size;
+                        // add size to smallest elements
+                        // remove element if reached its max size
+                        growable.retain(|&child_index| {
+                            let child = &self.elems[child_index];
 
-                        new_size < self.elems[child_index].max[i]
-                    });
-                }
-            } else {
-                // fill up all available space
-                for &child_index in growable.iter() {
-                    let child = &self.elems[child_index];
-
-                    let new_size = content_size.clamp(child.min[i], child.max[i]);
-
-                    self.elems[child_index].size[i] = new_size;
-                }
-            }
-
-            // shrink children
-            let mut shrinkable = Vec::new();
-            for &child in element.children.iter() {
-                match self.elems[child].sizing[i] {
-                    Sizing::Grow => shrinkable.push(child), // TODO: is this needed, shouldnt be able to grow if there is too little space
-                    Sizing::Fit => shrinkable.push(child),
-                    _ => (), // TODO: eventually add all that have min_size < size
-                }
-            }
-            if layout_dir_matches_axis {
-                // shrink to fit overflowing size
-                while remaining_size < 0.0 && !shrinkable.is_empty() {
-                    let mut largest = f32::MIN;
-                    let mut second_largest = f32::MIN;
-                    let mut largest_count = 0;
-
-                    for &child in shrinkable.iter() {
-                        let child_size = self.elems[child].size[i];
-                        if child_size > largest {
-                            second_largest = largest;
-                            largest = child_size;
-                            largest_count = 1;
-                        } else if child_size == largest {
-                            largest_count += 1;
-                        } else if child_size > second_largest {
-                            second_largest = child_size;
-                        }
-                    }
-
-                    // if there are multiple with the largest size and there is not enough
-                    // to add to all of them, then distribute the remaining size
-                    let size_to_make_equal = second_largest - largest; // negative
-                    let available_size_after_sharing = remaining_size / largest_count as f32; // negative
-                    let size_to_add = size_to_make_equal.max(available_size_after_sharing); // negative
-
-                    // TODO: more like grow?
-                    shrinkable.retain(|&child_index| {
-                        let child = &self.elems[child_index];
-                        let initial_size = child.size[i];
-
-                        let mut at_min_size = false;
-                        if child.size[i] == largest {
-                            let mut new_size = child.size[i] + size_to_add; // basically a subtraciton
-                            if new_size <= child.min[i] {
-                                new_size = child.min[i];
-                                at_min_size = true;
+                            if child.size[i] != smallest {
+                                return true;
                             }
 
-                            let removed_size = new_size - initial_size;
-                            remaining_size -= removed_size;
+                            let old_size = child.size[i];
+                            let new_size =
+                                (old_size + size_to_add).clamp(child.min[i], child.max[i]);
 
                             self.elems[child_index].size[i] = new_size;
-                        }
+                            remaining_size -= new_size - old_size;
 
-                        !at_min_size
-                    });
+                            new_size < self.elems[child_index].max[i]
+                        });
+                    }
                 }
-            } else {
-                for &child_index in shrinkable.iter() {
-                    let child = &mut self.elems[child_index];
 
-                    if remaining_size < 0.0 {
-                        let new_size = child.size[i] + remaining_size;
-                        if new_size < child.min[i] {
-                            self.elems[child_index].size[i] = child.min[i];
-                        } else {
-                            self.elems[child_index].size[i] = new_size;
+                // shrink children
+                if remaining_size < 0.0 {
+                    let mut shrinkable = Vec::<usize>::new();
+                    for &child in element.children.iter() {
+                        match self.elems[child].sizing[i] {
+                            Sizing::Grow => shrinkable.push(child), // TODO: is this needed, shouldnt be able to grow if there is too little space
+                            Sizing::Fit => shrinkable.push(child),
+                            _ => (), // TODO: eventually add all that have min_size < size
                         }
+                    }
+                    // shrink to fit overflowing size
+                    while remaining_size < 0.0 && !shrinkable.is_empty() {
+                        let mut largest = f32::MIN;
+                        let mut second_largest = f32::MIN;
+                        let mut largest_count = 0;
+
+                        for &child in shrinkable.iter() {
+                            let child_size = self.elems[child].size[i];
+                            if child_size > largest {
+                                second_largest = largest;
+                                largest = child_size;
+                                largest_count = 1;
+                            } else if child_size == largest {
+                                largest_count += 1;
+                            } else if child_size > second_largest {
+                                second_largest = child_size;
+                            }
+                        }
+
+                        // if there are multiple with the largest size and there is not enough
+                        // to add to all of them, then distribute the remaining size
+                        let size_to_make_equal = second_largest - largest; // negative
+                        let available_size_after_sharing = remaining_size / largest_count as f32; // negative
+                        let size_to_add = size_to_make_equal.max(available_size_after_sharing); // negative
+
+                        shrinkable.retain(|&child_index| {
+                            let child = &self.elems[child_index];
+
+                            if child.size[i] != largest {
+                                return true;
+                            }
+
+                            let old_size = child.size[i];
+                            let new_size =
+                                (old_size + size_to_add).clamp(child.min[i], child.max[i]);
+
+                            self.elems[child_index].size[i] = new_size;
+                            remaining_size -= new_size - old_size;
+
+                            new_size > self.elems[child_index].min[i]
+                        });
+                    }
+                }
+            // off axis
+            } else {
+                // on cross axis no shrinking can occur only Grow elements will be affected
+                // here, all other elements already have set sizes from previous passes
+                for &child_index in element.children.iter() {
+                    let child = &self.elems[child_index];
+
+                    if let Sizing::Grow = child.sizing[i] {
+                        let new_size = content_size.clamp(child.min[i], child.max[i]);
+                        self.elems[child_index].size[i] = new_size;
                     }
                 }
             }
