@@ -703,124 +703,30 @@ fn grow_distribution_cross_axis() {
 }
 
 #[test]
-fn navbar_sidebar_statusbar() {
+fn grow_can_shrink() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let (
-        elem1,
-        (
-            elem1_1,
-            elem1_2,
-            elem1_3,
-            elem1_1_1,
-            elem1_1_2,
-            elem1_1_3,
-            elem1_1_4,
-            elem1_2_1,
-            elem1_2_2,
-            elem1_3_1,
-        ),
-    ) = UIElement::new()
-        .with_sizing_x(Sizing::Grow)
-        .with_sizing_y(Sizing::Grow)
-        .with_layout_direction(LayoutDirection::TopToBottom)
+    let (_, (elem2, elem3)) = UIElement::new()
+        .with_layout_direction(LeftToRight)
+        .with_sizing_x(Fixed(300.0))
         .draw_with_children(&mut layouter, |layouter| {
-            let (elem1_1, (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4)) = UIElement::new()
-                .with_sizing_x(Sizing::Grow)
-                .with_sizing_y(Sizing::Fit)
-                .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                .draw_with_children(layouter, |layouter| {
-                    let elem1_1_1 = UIElement::new()
-                        .with_sizing_x(Sizing::Fixed(100.0))
-                        .with_sizing_y(Sizing::Fixed(100.0))
-                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .draw(layouter);
-                    let elem1_1_2 = UIElement::new().with_sizing_x(Sizing::Grow).draw(layouter);
-                    let elem1_1_3 = UIElement::new()
-                        .with_sizing_x(Sizing::Fixed(100.0))
-                        .with_sizing_y(Sizing::Fixed(100.0))
-                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .draw(layouter);
-                    let elem1_1_4 = UIElement::new()
-                        .with_sizing_x(Sizing::Fixed(100.0))
-                        .with_sizing_y(Sizing::Fixed(100.0))
-                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .draw(layouter);
-                    (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4)
-                });
-
-            let (elem1_2, (elem1_2_1, elem1_2_2)) = UIElement::new()
-                .with_sizing_x(Sizing::Grow) // TODO: this adds somehow
-                .with_sizing_y(Sizing::Grow)
-                .with_background_color(vec4(0.1, 0.1, 0.1, 1.0))
-                .draw_with_children(layouter, |layouter| {
-                    let elem1_2_1 = UIElement::new()
-                        .with_sizing_x(Sizing::Percent(0.2))
-                        .with_sizing_y(Sizing::Grow)
-                        .with_background_color(vec4(0.6, 0.6, 0.6, 1.0))
-                        .draw(layouter);
-                    let elem1_2_2 = UIElement::new()
-                        .with_sizing_x(Sizing::Grow)
-                        .with_sizing_y(Sizing::Grow)
-                        .draw(layouter);
-                    (elem1_2_1, elem1_2_2)
-                });
-
-            let (elem1_3, elem1_3_1) = UIElement::new()
-                .with_sizing_x(Sizing::Grow)
-                .with_sizing_y(Sizing::Fit)
-                .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                .draw_with_children(layouter, |layouter| {
-                    let elem1_3_1 = UIElement::new()
-                        .with_sizing_x(Sizing::Fixed(100.0))
-                        .with_sizing_y(Sizing::Fixed(100.0))
-                        .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                        .draw(layouter);
-                    //
-                    elem1_3_1
-                });
-
-            (
-                elem1_1, elem1_2, elem1_3, elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4, elem1_2_1,
-                elem1_2_2, elem1_3_1,
-            )
+            let elem2 = UIElement::new().with_sizing_x(Grow).draw(layouter);
+            let elem3 = UIElement::new()
+                .with_sizing_x(Grow)
+                .with_min_x(200.0)
+                .with_min_y(300.0)
+                .draw(layouter);
+            (elem2, elem3)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
-
-    assert_eq!(layouter.get_element(&elem1_1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1_1).size[1], 100.0);
-
-    assert_eq!(layouter.get_element(&elem1_2).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1_2).size[1], 800.0);
-
-    assert_eq!(layouter.get_element(&elem1_3).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1_3).size[1], 100.0);
-
-    assert_eq!(layouter.get_element(&elem1_1_1).size[0], 100.0);
-    assert_eq!(layouter.get_element(&elem1_1_1).size[1], 100.0);
-
-    assert_eq!(layouter.get_element(&elem1_1_2).size[0], 700.0);
-    assert_eq!(layouter.get_element(&elem1_1_2).size[1], 0.0);
-
-    assert_eq!(layouter.get_element(&elem1_1_3).size[0], 100.0);
-    assert_eq!(layouter.get_element(&elem1_1_3).size[1], 100.0);
-
-    assert_eq!(layouter.get_element(&elem1_1_4).size[0], 100.0);
-    assert_eq!(layouter.get_element(&elem1_1_4).size[1], 100.0);
-
-    assert_eq!(layouter.get_element(&elem1_2_1).size[0], 200.0);
-    assert_eq!(layouter.get_element(&elem1_2_1).size[1], 800.0);
-
-    assert_eq!(layouter.get_element(&elem1_2_2).size[0], 800.0);
-    assert_eq!(layouter.get_element(&elem1_2_2).size[1], 800.0);
-
-    assert_eq!(layouter.get_element(&elem1_3_1).size[0], 100.0);
-    assert_eq!(layouter.get_element(&elem1_3_1).size[1], 100.0);
+    // elem2 will initally grow to 150
+    // elem3 will then grow to 150 but min size will make it 200
+    // elem2 will then shrink to 100
+    assert_eq!(layouter.get_element(&elem2).size[0], 100.0);
+    assert_eq!(layouter.get_element(&elem3).size[0], 200.0);
 }
 
 //
@@ -839,12 +745,6 @@ fn text_with_fit() {
         .sizing_y(Fit)
         .text(text)
         .draw(&mut layouter);
-    // let elem1 = UIElement::new()
-    //     .layout_direction(LeftToRight)
-    //     .sizing_x(Fit)
-    //     .sizing_y(Fit)
-    //     .text(text)
-    //     .draw(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -1397,4 +1297,129 @@ fn grow_smaller_than_min_size() {
 
     assert_eq!(layouter.get_element(&elem2).size[0], 250.0);
     assert_eq!(layouter.get_element(&elem2).size[1], 320.0);
+}
+
+//
+// Complex
+//
+
+#[test]
+fn navbar_sidebar_statusbar() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+
+    let (
+        elem1,
+        (
+            elem1_1,
+            elem1_2,
+            elem1_3,
+            elem1_1_1,
+            elem1_1_2,
+            elem1_1_3,
+            elem1_1_4,
+            elem1_2_1,
+            elem1_2_2,
+            elem1_3_1,
+        ),
+    ) = UIElement::new()
+        .with_sizing_x(Sizing::Grow)
+        .with_sizing_y(Sizing::Grow)
+        .with_layout_direction(LayoutDirection::TopToBottom)
+        .draw_with_children(&mut layouter, |layouter| {
+            let (elem1_1, (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4)) = UIElement::new()
+                .with_sizing_x(Sizing::Grow)
+                .with_sizing_y(Sizing::Fit)
+                .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                .draw_with_children(layouter, |layouter| {
+                    let elem1_1_1 = UIElement::new()
+                        .with_sizing_x(Sizing::Fixed(100.0))
+                        .with_sizing_y(Sizing::Fixed(100.0))
+                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                        .draw(layouter);
+                    let elem1_1_2 = UIElement::new().with_sizing_x(Sizing::Grow).draw(layouter);
+                    let elem1_1_3 = UIElement::new()
+                        .with_sizing_x(Sizing::Fixed(100.0))
+                        .with_sizing_y(Sizing::Fixed(100.0))
+                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                        .draw(layouter);
+                    let elem1_1_4 = UIElement::new()
+                        .with_sizing_x(Sizing::Fixed(100.0))
+                        .with_sizing_y(Sizing::Fixed(100.0))
+                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                        .draw(layouter);
+                    (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4)
+                });
+
+            let (elem1_2, (elem1_2_1, elem1_2_2)) = UIElement::new()
+                .with_sizing_x(Sizing::Grow) // TODO: this adds somehow
+                .with_sizing_y(Sizing::Grow)
+                .with_background_color(vec4(0.1, 0.1, 0.1, 1.0))
+                .draw_with_children(layouter, |layouter| {
+                    let elem1_2_1 = UIElement::new()
+                        .with_sizing_x(Sizing::Percent(0.2))
+                        .with_sizing_y(Sizing::Grow)
+                        .with_background_color(vec4(0.6, 0.6, 0.6, 1.0))
+                        .draw(layouter);
+                    let elem1_2_2 = UIElement::new()
+                        .with_sizing_x(Sizing::Grow)
+                        .with_sizing_y(Sizing::Grow)
+                        .draw(layouter);
+                    (elem1_2_1, elem1_2_2)
+                });
+
+            let (elem1_3, elem1_3_1) = UIElement::new()
+                .with_sizing_x(Sizing::Grow)
+                .with_sizing_y(Sizing::Fit)
+                .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                .draw_with_children(layouter, |layouter| {
+                    let elem1_3_1 = UIElement::new()
+                        .with_sizing_x(Sizing::Fixed(100.0))
+                        .with_sizing_y(Sizing::Fixed(100.0))
+                        .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                        .draw(layouter);
+                    //
+                    elem1_3_1
+                });
+
+            (
+                elem1_1, elem1_2, elem1_3, elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4, elem1_2_1,
+                elem1_2_2, elem1_3_1,
+            )
+        });
+
+    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
+    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
+
+    assert_eq!(layouter.get_element(&elem1_1).size[0], 1000.0);
+    assert_eq!(layouter.get_element(&elem1_1).size[1], 100.0);
+
+    assert_eq!(layouter.get_element(&elem1_2).size[0], 1000.0);
+    assert_eq!(layouter.get_element(&elem1_2).size[1], 800.0);
+
+    assert_eq!(layouter.get_element(&elem1_3).size[0], 1000.0);
+    assert_eq!(layouter.get_element(&elem1_3).size[1], 100.0);
+
+    assert_eq!(layouter.get_element(&elem1_1_1).size[0], 100.0);
+    assert_eq!(layouter.get_element(&elem1_1_1).size[1], 100.0);
+
+    assert_eq!(layouter.get_element(&elem1_1_2).size[0], 700.0);
+    assert_eq!(layouter.get_element(&elem1_1_2).size[1], 0.0);
+
+    assert_eq!(layouter.get_element(&elem1_1_3).size[0], 100.0);
+    assert_eq!(layouter.get_element(&elem1_1_3).size[1], 100.0);
+
+    assert_eq!(layouter.get_element(&elem1_1_4).size[0], 100.0);
+    assert_eq!(layouter.get_element(&elem1_1_4).size[1], 100.0);
+
+    assert_eq!(layouter.get_element(&elem1_2_1).size[0], 200.0);
+    assert_eq!(layouter.get_element(&elem1_2_1).size[1], 800.0);
+
+    assert_eq!(layouter.get_element(&elem1_2_2).size[0], 800.0);
+    assert_eq!(layouter.get_element(&elem1_2_2).size[1], 800.0);
+
+    assert_eq!(layouter.get_element(&elem1_3_1).size[0], 100.0);
+    assert_eq!(layouter.get_element(&elem1_3_1).size[1], 100.0);
 }

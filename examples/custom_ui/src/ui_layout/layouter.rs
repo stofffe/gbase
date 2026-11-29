@@ -444,6 +444,8 @@ impl UILayouter {
                 }
 
                 // shrink children
+                // NOTE: must be called after grow calculations above since grow can cause remaining
+                // size to become negative due to min size constraints, so cant put this behind else branch
                 if remaining_size < 0.0 {
                     let mut shrinkable = Vec::<usize>::new();
                     for &child in element.children.iter() {

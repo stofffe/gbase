@@ -1,22 +1,22 @@
 [] ui 2
-    [] test on override max
-    [] test on override min
-    [] fix shrink to act more like grow
-    [] make shrink less weird with negative values?
-    [] add min_content version of Fit?
+    [] interaction
+        [] button
+        [] slider
+        [] text box
     [] alignment
-    [?] apply override in grow/shrink
+    [] margin?
+    [] add min_content version of Fit?
+    [] evaluate builder vs element (interaction?)
     [/] min > max what happens? (assert for now)
     [/] test padding
     [/] add tests for layout 
     [/] figure out when to use min/max/preferred/final width
         [] actually use min and max override
-    [] evaluate builder vs element (interaction?)
-    [] margin?
-    [] interaction
-        [] button
-        [] slider
-        [] text box
+    [x] apply override in grow/shrink
+    [x] test on override max
+    [x] test on override min
+    [x] grow elements that dont have space to grow but have min size
+    [x] fix shrink to act more like grow
     [x] make content size and pos act the same (helper or field)
     [x] draw and draw with children on the builders?
     [x] use shared function with indexing for x/y, maybe make all fields vectors as well to support this, such as width...
