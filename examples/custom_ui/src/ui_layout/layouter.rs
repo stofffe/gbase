@@ -1,5 +1,4 @@
-use gbase::{render, winit::dpi::Size, Context};
-use gbase_utils::image::imageops::colorops::contrast_in_place;
+use gbase::{render, Context};
 
 use crate::{
     ui_font::TextMeasurer,
@@ -123,7 +122,8 @@ impl UILayouter {
 
         self.percent_grow_shrink_pass(Axis::Y);
 
-        self.position_pass();
+        self.position_pass(Axis::X);
+        self.position_pass(Axis::Y);
     }
 
     // Sets the intrinsic size, the size the content naturally wants regardless of sizing mode
@@ -518,79 +518,57 @@ impl UILayouter {
     /// Positions elements relative to their parent element on both x and y axis
     ///
     /// Iterates DFS so parent is always processed before child
-    fn position_pass(&mut self) {
-        // TODO: could this by using parent pointer instead?
+    fn position_pass(&mut self, axis: Axis) {
+        let i = match axis {
+            Axis::X => 0,
+            Axis::Y => 1,
+        };
+
         for elem in 1..self.elems.len() {
             let element = &self.elems[elem];
 
-            let x = element.pos[0] + element.padding.left;
-            let y = element.pos[1] + element.padding.top;
+            let mut pos = element.pos[i];
+            pos += match axis {
+                Axis::X => element.padding.left,
+                Axis::Y => element.padding.top,
+            };
 
-            let child_gap = element.child_gap;
-
-            match element.layout_direction {
-                LayoutDirection::LeftToRight => {
-                    // calculate remaingin size by removing child gap and children sizes
-                    let mut remaining_size = element.content_size(Axis::X);
-                    remaining_size -=
-                        (element.children.len().saturating_sub(1)) as f32 * element.child_gap;
-                    for &child in element.children.iter() {
-                        remaining_size -= self.elems[child].size[0];
-                    }
-
-                    let mut main_axis_offset = match element.alignment[0] {
-                        Alignment::Start => 0.0,
-                        Alignment::Center => remaining_size / 2.0,
-                        Alignment::End => remaining_size,
-                    };
-
-                    // calculate positions
-                    for child_index in element.children.clone().into_iter() {
-                        // cross axis alignment needs to be calculated per element
-                        let remaining_size = self.elems[elem].content_size(Axis::Y)
-                            - self.elems[child_index].size[1];
-
-                        let cross_axis_offset = match self.elems[elem].alignment[1] {
-                            Alignment::Start => 0.0,
-                            Alignment::Center => remaining_size / 2.0,
-                            Alignment::End => remaining_size,
-                        };
-
-                        self.elems[child_index].pos[0] = x + main_axis_offset;
-                        self.elems[child_index].pos[1] = y + cross_axis_offset;
-
-                        main_axis_offset += self.elems[child_index].size[0] + child_gap;
-                    }
+            let layout_dir_matches_axis = match axis {
+                Axis::X => matches!(element.layout_direction, LayoutDirection::LeftToRight),
+                Axis::Y => matches!(element.layout_direction, LayoutDirection::TopToBottom),
+            };
+            if layout_dir_matches_axis {
+                let child_gap = element.child_gap;
+                let mut remaining_size = element.content_size(axis);
+                remaining_size -= (element.children.len().saturating_sub(1)) as f32 * child_gap;
+                for &child in element.children.iter() {
+                    remaining_size -= self.elems[child].size[i];
                 }
-                LayoutDirection::TopToBottom => {
-                    let mut remaining_size = element.content_size(Axis::Y);
-                    remaining_size -=
-                        (element.children.len().saturating_sub(1)) as f32 * element.child_gap;
-                    for &child in element.children.iter() {
-                        remaining_size -= self.elems[child].size[1];
-                    }
 
-                    let mut main_axis_offset = match element.alignment[1] {
+                let mut main_axis_offset = match element.alignment[i] {
+                    Alignment::Start => 0.0,
+                    Alignment::Center => remaining_size / 2.0,
+                    Alignment::End => remaining_size,
+                };
+
+                for child_index in element.children.clone().into_iter() {
+                    self.elems[child_index].pos[i] = pos + main_axis_offset;
+
+                    main_axis_offset += self.elems[child_index].size[i] + child_gap;
+                }
+            } else {
+                for child_index in element.children.clone().into_iter() {
+                    // cross axis alignment needs to be calculated per element
+                    let remaining_size =
+                        self.elems[elem].content_size(axis) - self.elems[child_index].size[i];
+
+                    let cross_axis_offset = match self.elems[elem].alignment[i] {
                         Alignment::Start => 0.0,
                         Alignment::Center => remaining_size / 2.0,
                         Alignment::End => remaining_size,
                     };
 
-                    for child_index in element.children.clone().into_iter() {
-                        // cross axis alignment needs to be calculated per element
-                        let remaining_size = self.elems[elem].content_size(Axis::X)
-                            - self.elems[child_index].size[0];
-
-                        let cross_axis_offset = match self.elems[elem].alignment[0] {
-                            Alignment::Start => 0.0,
-                            Alignment::Center => remaining_size / 2.0,
-                            Alignment::End => remaining_size,
-                        };
-
-                        self.elems[child_index].pos[0] = x + cross_axis_offset;
-                        self.elems[child_index].pos[1] = y + main_axis_offset;
-                        main_axis_offset += self.elems[child_index].size[1] + child_gap;
-                    }
+                    self.elems[child_index].pos[i] = pos + cross_axis_offset;
                 }
             }
         }
