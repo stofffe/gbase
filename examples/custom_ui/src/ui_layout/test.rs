@@ -1313,11 +1313,20 @@ fn alignment_x_start_left_to_right() {
         .with_alignment_x(Alignment::Start)
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new().with_sizing_x(Fixed(100.0)).draw(layouter);
-            let elem3 = UIElement::new().with_sizing_x(Fixed(100.0)).draw(layouter);
-            let elem4 = UIElement::new().with_sizing_x(Fixed(100.0)).draw(layouter);
+            let elem2 = UIElement::new()
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
+                .draw(layouter);
+            let elem3 = UIElement::new()
+                .with_sizing_x(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
+                .draw(layouter);
+            let elem4 = UIElement::new()
+                .with_sizing_x(Fixed(150.0))
+                .with_sizing_y(Fixed(100.0))
+                .draw(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1325,8 +1334,8 @@ fn alignment_x_start_left_to_right() {
 
     assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem3).pos[0], 100.0);
-    assert_eq!(layouter.get_element(&elem4).pos[0], 200.0);
+    assert_eq!(layouter.get_element(&elem3).pos[0], 50.0);
+    assert_eq!(layouter.get_element(&elem4).pos[0], 150.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[1], 0.0);
@@ -1344,18 +1353,18 @@ fn alignment_x_start_top_to_bottom() {
         .with_alignment_x(Alignment::Start)
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1370,7 +1379,7 @@ fn alignment_x_start_top_to_bottom() {
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(&elem3).pos[1], 100.0);
+    assert_eq!(layouter.get_element(&elem3).pos[1], 150.0);
     assert_eq!(layouter.get_element(&elem4).pos[1], 200.0);
 }
 
@@ -1384,18 +1393,18 @@ fn alignment_x_center_left_to_right() {
         .with_alignment_x(Alignment::Center)
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1405,8 +1414,8 @@ fn alignment_x_center_left_to_right() {
 
     assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[0], 100.0);
-    assert_eq!(layouter.get_element(&elem3).pos[0], 200.0);
-    assert_eq!(layouter.get_element(&elem4).pos[0], 300.0);
+    assert_eq!(layouter.get_element(&elem3).pos[0], 150.0);
+    assert_eq!(layouter.get_element(&elem4).pos[0], 250.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[1], 0.0);
@@ -1424,19 +1433,19 @@ fn alignment_x_center_top_to_bottom() {
         .with_alignment_x(Alignment::Center)
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(250.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(200.0))
-                .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
-            let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
+                .draw(layouter);
+            let elem4 = UIElement::new()
+                .with_sizing_x(Fixed(150.0))
+                .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
         });
@@ -1444,14 +1453,14 @@ fn alignment_x_center_top_to_bottom() {
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem2).pos[0], 250.0 - 50.0);
-    assert_eq!(layouter.get_element(&elem3).pos[0], 250.0 - 100.0);
-    assert_eq!(layouter.get_element(&elem4).pos[0], 250.0 - 50.0);
+    assert_eq!(layouter.get_element(&elem2).pos[0], 250.0 - 25.0);
+    assert_eq!(layouter.get_element(&elem3).pos[0], 250.0 - 50.0);
+    assert_eq!(layouter.get_element(&elem4).pos[0], 250.0 - 75.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(&elem3).pos[1], 50.0);
-    assert_eq!(layouter.get_element(&elem4).pos[1], 150.0);
+    assert_eq!(layouter.get_element(&elem3).pos[1], 150.0);
+    assert_eq!(layouter.get_element(&elem4).pos[1], 200.0);
 }
 
 #[test]
@@ -1464,18 +1473,18 @@ fn alignment_x_end_left_to_right() {
         .with_alignment_x(Alignment::End)
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1485,8 +1494,8 @@ fn alignment_x_end_left_to_right() {
 
     assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[0], 200.0);
-    assert_eq!(layouter.get_element(&elem3).pos[0], 300.0);
-    assert_eq!(layouter.get_element(&elem4).pos[0], 400.0);
+    assert_eq!(layouter.get_element(&elem3).pos[0], 250.0);
+    assert_eq!(layouter.get_element(&elem4).pos[0], 350.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[1], 0.0);
@@ -1504,18 +1513,18 @@ fn alignment_x_end_top_to_bottom() {
         .with_alignment_x(Alignment::End)
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1524,13 +1533,13 @@ fn alignment_x_end_top_to_bottom() {
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem2).pos[0], 400.0);
-    assert_eq!(layouter.get_element(&elem3).pos[0], 400.0);
-    assert_eq!(layouter.get_element(&elem4).pos[0], 400.0);
+    assert_eq!(layouter.get_element(&elem2).pos[0], 500.0 - 50.0);
+    assert_eq!(layouter.get_element(&elem3).pos[0], 500.0 - 100.0);
+    assert_eq!(layouter.get_element(&elem4).pos[0], 500.0 - 150.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(&elem3).pos[1], 100.0);
+    assert_eq!(layouter.get_element(&elem3).pos[1], 150.0);
     assert_eq!(layouter.get_element(&elem4).pos[1], 200.0);
 }
 
@@ -1544,18 +1553,18 @@ fn alignment_y_start_top_to_bottom() {
         .with_alignment_x(Alignment::Start)
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1570,7 +1579,7 @@ fn alignment_y_start_top_to_bottom() {
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(&elem3).pos[1], 100.0);
+    assert_eq!(layouter.get_element(&elem3).pos[1], 150.0);
     assert_eq!(layouter.get_element(&elem4).pos[1], 200.0);
 }
 
@@ -1584,18 +1593,18 @@ fn alignment_y_start_left_to_right() {
         .with_alignment_x(Alignment::Start)
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1605,8 +1614,8 @@ fn alignment_y_start_left_to_right() {
 
     assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem3).pos[0], 100.0);
-    assert_eq!(layouter.get_element(&elem4).pos[0], 200.0);
+    assert_eq!(layouter.get_element(&elem3).pos[0], 50.0);
+    assert_eq!(layouter.get_element(&elem4).pos[0], 150.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[1], 0.0);
@@ -1624,18 +1633,18 @@ fn alignment_y_center_top_to_bottom() {
         .with_alignment_x(Alignment::Start)
         .with_alignment_y(Alignment::Center)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1649,9 +1658,9 @@ fn alignment_y_center_top_to_bottom() {
     assert_eq!(layouter.get_element(&elem4).pos[0], 0.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(&elem2).pos[1], 100.0);
-    assert_eq!(layouter.get_element(&elem3).pos[1], 200.0);
-    assert_eq!(layouter.get_element(&elem4).pos[1], 300.0);
+    assert_eq!(layouter.get_element(&elem2).pos[1], 200.0);
+    assert_eq!(layouter.get_element(&elem3).pos[1], 350.0);
+    assert_eq!(layouter.get_element(&elem4).pos[1], 400.0);
 }
 
 #[test]
@@ -1664,18 +1673,18 @@ fn alignment_y_center_left_to_right() {
         .with_alignment_x(Alignment::Start)
         .with_alignment_y(Alignment::Center)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1685,13 +1694,13 @@ fn alignment_y_center_left_to_right() {
 
     assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem3).pos[0], 100.0);
-    assert_eq!(layouter.get_element(&elem4).pos[0], 200.0);
+    assert_eq!(layouter.get_element(&elem3).pos[0], 50.0);
+    assert_eq!(layouter.get_element(&elem4).pos[0], 150.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(&elem2).pos[1], 200.0);
-    assert_eq!(layouter.get_element(&elem3).pos[1], 200.0);
-    assert_eq!(layouter.get_element(&elem4).pos[1], 200.0);
+    assert_eq!(layouter.get_element(&elem2).pos[1], 350.0 - 75.0);
+    assert_eq!(layouter.get_element(&elem3).pos[1], 350.0 - 25.0);
+    assert_eq!(layouter.get_element(&elem4).pos[1], 350.0 - 50.0);
 }
 
 #[test]
@@ -1704,18 +1713,18 @@ fn alignment_y_end_top_to_bottom() {
         .with_alignment_x(Alignment::Start)
         .with_alignment_y(Alignment::End)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1729,9 +1738,9 @@ fn alignment_y_end_top_to_bottom() {
     assert_eq!(layouter.get_element(&elem4).pos[0], 0.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(&elem2).pos[1], 200.0);
-    assert_eq!(layouter.get_element(&elem3).pos[1], 300.0);
-    assert_eq!(layouter.get_element(&elem4).pos[1], 400.0);
+    assert_eq!(layouter.get_element(&elem2).pos[1], 400.0);
+    assert_eq!(layouter.get_element(&elem3).pos[1], 550.0);
+    assert_eq!(layouter.get_element(&elem4).pos[1], 600.0);
 }
 
 #[test]
@@ -1744,18 +1753,18 @@ fn alignment_y_end_left_to_right() {
         .with_alignment_x(Alignment::Start)
         .with_alignment_y(Alignment::End)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_x(Fixed(50.0))
+                .with_sizing_y(Fixed(150.0))
                 .draw(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(50.0))
                 .draw(layouter);
             let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
+                .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
                 .draw(layouter);
             (elem2, elem3, elem4)
@@ -1765,13 +1774,13 @@ fn alignment_y_end_left_to_right() {
 
     assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
     assert_eq!(layouter.get_element(&elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem3).pos[0], 100.0);
-    assert_eq!(layouter.get_element(&elem4).pos[0], 200.0);
+    assert_eq!(layouter.get_element(&elem3).pos[0], 50.0);
+    assert_eq!(layouter.get_element(&elem4).pos[0], 150.0);
 
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(&elem2).pos[1], 400.0);
-    assert_eq!(layouter.get_element(&elem3).pos[1], 400.0);
-    assert_eq!(layouter.get_element(&elem4).pos[1], 400.0);
+    assert_eq!(layouter.get_element(&elem2).pos[1], 700.0 - 150.0);
+    assert_eq!(layouter.get_element(&elem3).pos[1], 700.0 - 50.0);
+    assert_eq!(layouter.get_element(&elem4).pos[1], 700.0 - 100.0);
 }
 
 #[test]
@@ -1784,11 +1793,11 @@ fn alignment_center_left_to_right() {
         .with_alignment_x(Alignment::Center)
         .with_alignment_y(Alignment::Center)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(200.0))
                 .draw(layouter)
         });
 
@@ -1798,7 +1807,7 @@ fn alignment_center_left_to_right() {
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
 
     assert_eq!(layouter.get_element(&elem2).pos[0], 250.0 - 50.0);
-    assert_eq!(layouter.get_element(&elem2).pos[1], 250.0 - 50.0);
+    assert_eq!(layouter.get_element(&elem2).pos[1], 350.0 - 100.0);
 }
 
 #[test]
@@ -1811,11 +1820,11 @@ fn alignment_center_top_to_bottom() {
         .with_alignment_x(Alignment::Center)
         .with_alignment_y(Alignment::Center)
         .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(500.0))
+        .with_sizing_y(Fixed(700.0))
         .draw_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(100.0))
+                .with_sizing_y(Fixed(200.0))
                 .draw(layouter)
         });
 
@@ -1825,7 +1834,7 @@ fn alignment_center_top_to_bottom() {
     assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
 
     assert_eq!(layouter.get_element(&elem2).pos[0], 250.0 - 50.0);
-    assert_eq!(layouter.get_element(&elem2).pos[1], 250.0 - 50.0);
+    assert_eq!(layouter.get_element(&elem2).pos[1], 350.0 - 100.0);
 }
 
 //

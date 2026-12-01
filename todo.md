@@ -3,17 +3,19 @@
         [] button
         [] slider
         [] text box
-    [/] alignment
-        [] make position pass handle axis 
     [] margin?
     [] add min_content version of Fit?
     [] evaluate builder vs element (interaction?)
+    [/] use different width/heights x/y padding and so on for tests
+        [x] alignment
     [/] min > max what happens? (assert for now)
     [/] test padding
     [/] add tests for layout 
     [/] figure out when to use min/max/preferred/final width
         [] actually use min and max override
+    [x] alignment
     [x] apply override in grow/shrink
+    [x] make position pass handle axis 
     [x] test on override max
     [x] test on override min
     [x] grow elements that dont have space to grow but have min size
