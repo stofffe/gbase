@@ -5,7 +5,6 @@ use gbase::glam::vec4;
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
-        builder::UIBuilder,
         layouter::UILayouter,
         Alignment, Axis,
         LayoutDirection::{self, LeftToRight, TopToBottom},
@@ -740,10 +739,10 @@ fn text_with_fit() {
 
     let text = "hello duuude";
 
-    let elem1 = UIBuilder::new()
-        .sizing_x(Fit)
-        .sizing_y(Fit)
-        .text(text)
+    let elem1 = UIElement::new()
+        .with_sizing_x(Fit)
+        .with_sizing_y(Fit)
+        .with_text(text)
         .draw(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -765,11 +764,10 @@ fn text_with_fixed_width() {
     // bro
     let text = "hello bro";
 
-    let elem1 = UIBuilder::new()
-        .sizing_x(Fixed(50.0))
-        .sizing_y(Fit)
-        .text(text)
-        .element()
+    let elem1 = UIElement::new()
+        .with_sizing_x(Fixed(50.0))
+        .with_sizing_y(Fit)
+        .with_text(text)
         .draw(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -800,23 +798,20 @@ fn text_distribution() {
     // bro
     let text2 = "hello bro";
 
-    let (elem1, (elem2, elem3)) = UIBuilder::new()
-        .sizing_x(Fixed(100.0))
-        .sizing_y(Fit)
-        .container()
-        .layout_direction(LeftToRight)
+    let (elem1, (elem2, elem3)) = UIElement::new()
+        .with_sizing_x(Fixed(100.0))
+        .with_sizing_y(Fit)
+        .with_layout_direction(LeftToRight)
         .draw_with_children(&mut layouter, |layouter| {
-            let elem2 = UIBuilder::new()
-                .sizing_x(Fit)
-                .sizing_y(Fit)
-                .text(text1)
-                .element()
+            let elem2 = UIElement::new()
+                .with_sizing_x(Fit)
+                .with_sizing_y(Fit)
+                .with_text(text1)
                 .draw(layouter);
-            let elem3 = UIBuilder::new()
-                .sizing_x(Fit)
-                .sizing_y(Fit)
-                .text(text2)
-                .element()
+            let elem3 = UIElement::new()
+                .with_sizing_x(Fit)
+                .with_sizing_y(Fit)
+                .with_text(text2)
                 .draw(layouter);
             (elem2, elem3)
         });
@@ -888,20 +883,19 @@ fn text_in_fixed_with_many_children() {
     let text = "hello bro i saw a rad electric bike";
     let wrapped_text_height = measurer.char_height * 6.0;
 
-    let (elem1, (elem2, elem3, elem4)) = UIBuilder::new()
-        .sizing_x(Fixed(300.0))
-        .sizing_y(Fit)
-        .container()
-        .layout_direction(LeftToRight)
+    let (elem1, (elem2, elem3, elem4)) = UIElement::new()
+        .with_sizing_x(Fixed(300.0))
+        .with_sizing_y(Fit)
+        .with_layout_direction(LeftToRight)
         .draw_with_children(&mut layouter, |layouter| {
-            let elem2 = UIBuilder::new()
-                .sizing_x(Fixed(100.0))
-                .sizing_y(Grow)
+            let elem2 = UIElement::new()
+                .with_sizing_x(Fixed(100.0))
+                .with_sizing_y(Grow)
                 .draw(layouter);
-            let elem3 = UIBuilder::new().text(text).element().draw(layouter);
-            let elem4 = UIBuilder::new()
-                .sizing_x(Fixed(150.0))
-                .sizing_y(Fit)
+            let elem3 = UIElement::new().with_text(text).draw(layouter);
+            let elem4 = UIElement::new()
+                .with_sizing_x(Fixed(150.0))
+                .with_sizing_y(Fit)
                 .draw(layouter);
             (elem2, elem3, elem4)
         });
