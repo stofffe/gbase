@@ -94,7 +94,7 @@ impl Callbacks for App {
                         "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
                     )
                     .with_font_size(64)
-                    .with_padding(Padding::all(50.0))
+                    .with_padding(Padding::all(20.0))
                     .with_background_color(BLUE)
                     .build(layouter);
                 UIElement::new()
@@ -103,10 +103,9 @@ impl Callbacks for App {
                     .with_background_color(GREEN)
                     .build(layouter);
                 UIElement::new()
-                    // .text("Hello my name is bobbyyy")
                     .with_text("ab cd 123")
                     .with_font_size(128)
-                    .with_padding(Padding::all(20.0))
+                    .with_padding(Padding::all(40.0))
                     .with_background_color(BLUE)
                     .build(layouter);
             });

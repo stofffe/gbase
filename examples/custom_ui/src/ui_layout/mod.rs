@@ -11,8 +11,6 @@ use gbase::glam::{vec4, Vec4};
 
 const ROOT_ELEMENT: usize = 0;
 
-pub struct UIElementId(usize);
-
 #[derive(Debug, Clone)]
 pub struct UIElement {
     // general
@@ -96,13 +94,12 @@ impl UIElement {
         self,
         layouter: &mut UILayouter,
         children: F,
-    ) -> (UIElementId, R) {
+    ) -> UIElementBuildResult<R> {
         layouter.add_element(self, children)
     }
 
-    pub fn build(self, layouter: &mut UILayouter) -> UIElementId {
-        let (id, _) = layouter.add_element(self, |_| {});
-        id
+    pub fn build(self, layouter: &mut UILayouter) -> UIElementBuildResult<()> {
+        layouter.add_element(self, |_| {})
     }
 
     //
@@ -125,132 +122,31 @@ impl UIElement {
             Axis::Y => self.pos[1] + self.padding.top,
         }
     }
+}
 
-    //
-    // Attributes
-    //
+#[derive(Clone, Copy)]
+pub struct UIElementId(usize);
 
-    pub fn with_sizing_x(mut self, sizing: Sizing) -> Self {
-        self.sizing[0] = sizing;
-        self
+impl From<&UIElementId> for UIElementId {
+    fn from(val: &UIElementId) -> Self {
+        *val
     }
-    pub fn set_sizing_x(&mut self, sizing: Sizing) {
-        self.sizing[0] = sizing;
-    }
+}
 
-    pub fn with_sizing_y(mut self, sizing: Sizing) -> Self {
-        self.sizing[1] = sizing;
-        self
-    }
-    pub fn set_sizing_y(&mut self, sizing: Sizing) {
-        self.sizing[1] = sizing;
-    }
+pub struct UIElementBuildResult<R> {
+    id: UIElementId,
+    result: R,
+}
 
-    pub fn with_alignment_x(mut self, alignment: Alignment) -> Self {
-        self.alignment[0] = alignment;
-        self
+impl<R> From<UIElementBuildResult<R>> for UIElementId {
+    fn from(val: UIElementBuildResult<R>) -> Self {
+        val.id
     }
-    pub fn set_alignment_x(&mut self, alignment: Alignment) {
-        self.alignment[0] = alignment;
-    }
+}
 
-    pub fn with_alignment_y(mut self, alignment: Alignment) -> Self {
-        self.alignment[1] = alignment;
-        self
-    }
-    pub fn set_alignment_y(&mut self, alignment: Alignment) {
-        self.alignment[1] = alignment;
-    }
-
-    pub fn with_max_x(mut self, size: f32) -> Self {
-        self.max_override[0] = size;
-        self
-    }
-    pub fn set_max_x(&mut self, size: f32) {
-        self.max_override[0] = size;
-    }
-
-    pub fn with_max_y(mut self, size: f32) -> Self {
-        self.max_override[1] = size;
-        self
-    }
-    pub fn set_max_y(&mut self, size: f32) {
-        self.max_override[1] = size;
-    }
-
-    pub fn with_min_x(mut self, size: f32) -> Self {
-        self.min_override[0] = size;
-        self
-    }
-    pub fn set_min_x(&mut self, size: f32) {
-        self.min_override[0] = size;
-    }
-
-    pub fn with_min_y(mut self, size: f32) -> Self {
-        self.min_override[1] = size;
-        self
-    }
-    pub fn set_min_y(&mut self, size: f32) {
-        self.min_override[1] = size;
-    }
-
-    pub fn with_background_color(mut self, background_color: Vec4) -> Self {
-        self.background_color = background_color;
-        self
-    }
-    pub fn set_background_color(&mut self, background_color: Vec4) {
-        self.background_color = background_color;
-    }
-
-    pub fn with_layout_direction(mut self, layout_direction: LayoutDirection) -> Self {
-        self.layout_direction = layout_direction;
-        self
-    }
-    pub fn set_layout_direction(&mut self, layout_direction: LayoutDirection) {
-        self.layout_direction = layout_direction;
-    }
-
-    pub fn with_padding(mut self, padding: Padding) -> Self {
-        self.padding = padding;
-        self
-    }
-    pub fn set_padding(&mut self, padding: Padding) {
-        self.padding = padding;
-    }
-
-    pub fn with_child_gap(mut self, child_gap: f32) -> Self {
-        self.child_gap = child_gap;
-        self
-    }
-    pub fn set_child_gap(&mut self, child_gap: f32) {
-        self.child_gap = child_gap;
-    }
-
-    pub fn with_text(mut self, text: impl Into<String>) -> Self {
-        self.text = text.into();
-        self.content_type = ContentType::Text;
-        self
-    }
-    pub fn set_text(&mut self, text: impl Into<String>) {
-        self.text = text.into();
-        self.content_type = ContentType::Text;
-    }
-
-    pub fn with_font_size(mut self, font_size: u32) -> Self {
-        self.font_size = font_size;
-        self
-    }
-    pub fn set_font_size(&mut self, font_size: u32) {
-        self.font_size = font_size;
-    }
-
-    pub fn with_text_color(mut self, text_color: Vec4) -> Self {
-        self.text_color = text_color;
-        self
-    }
-
-    pub fn set_text_color(&mut self, text_color: Vec4) {
-        self.text_color = text_color;
+impl<R> From<&UIElementBuildResult<R>> for UIElementId {
+    fn from(val: &UIElementBuildResult<R>) -> Self {
+        val.id
     }
 }
 
@@ -395,4 +291,133 @@ pub struct Glyph {
     pub y: f32,
     pub width: f32,
     pub height: f32,
+}
+
+impl UIElement {
+    //
+    // Attributes
+    //
+
+    pub fn with_sizing_x(mut self, sizing: Sizing) -> Self {
+        self.sizing[0] = sizing;
+        self
+    }
+    pub fn set_sizing_x(&mut self, sizing: Sizing) {
+        self.sizing[0] = sizing;
+    }
+
+    pub fn with_sizing_y(mut self, sizing: Sizing) -> Self {
+        self.sizing[1] = sizing;
+        self
+    }
+    pub fn set_sizing_y(&mut self, sizing: Sizing) {
+        self.sizing[1] = sizing;
+    }
+
+    pub fn with_alignment_x(mut self, alignment: Alignment) -> Self {
+        self.alignment[0] = alignment;
+        self
+    }
+    pub fn set_alignment_x(&mut self, alignment: Alignment) {
+        self.alignment[0] = alignment;
+    }
+
+    pub fn with_alignment_y(mut self, alignment: Alignment) -> Self {
+        self.alignment[1] = alignment;
+        self
+    }
+    pub fn set_alignment_y(&mut self, alignment: Alignment) {
+        self.alignment[1] = alignment;
+    }
+
+    pub fn with_max_x(mut self, size: f32) -> Self {
+        self.max_override[0] = size;
+        self
+    }
+    pub fn set_max_x(&mut self, size: f32) {
+        self.max_override[0] = size;
+    }
+
+    pub fn with_max_y(mut self, size: f32) -> Self {
+        self.max_override[1] = size;
+        self
+    }
+    pub fn set_max_y(&mut self, size: f32) {
+        self.max_override[1] = size;
+    }
+
+    pub fn with_min_x(mut self, size: f32) -> Self {
+        self.min_override[0] = size;
+        self
+    }
+    pub fn set_min_x(&mut self, size: f32) {
+        self.min_override[0] = size;
+    }
+
+    pub fn with_min_y(mut self, size: f32) -> Self {
+        self.min_override[1] = size;
+        self
+    }
+    pub fn set_min_y(&mut self, size: f32) {
+        self.min_override[1] = size;
+    }
+
+    pub fn with_background_color(mut self, background_color: Vec4) -> Self {
+        self.background_color = background_color;
+        self
+    }
+    pub fn set_background_color(&mut self, background_color: Vec4) {
+        self.background_color = background_color;
+    }
+
+    pub fn with_layout_direction(mut self, layout_direction: LayoutDirection) -> Self {
+        self.layout_direction = layout_direction;
+        self
+    }
+    pub fn set_layout_direction(&mut self, layout_direction: LayoutDirection) {
+        self.layout_direction = layout_direction;
+    }
+
+    pub fn with_padding(mut self, padding: Padding) -> Self {
+        self.padding = padding;
+        self
+    }
+    pub fn set_padding(&mut self, padding: Padding) {
+        self.padding = padding;
+    }
+
+    pub fn with_child_gap(mut self, child_gap: f32) -> Self {
+        self.child_gap = child_gap;
+        self
+    }
+    pub fn set_child_gap(&mut self, child_gap: f32) {
+        self.child_gap = child_gap;
+    }
+
+    pub fn with_text(mut self, text: impl Into<String>) -> Self {
+        self.text = text.into();
+        self.content_type = ContentType::Text;
+        self
+    }
+    pub fn set_text(&mut self, text: impl Into<String>) {
+        self.text = text.into();
+        self.content_type = ContentType::Text;
+    }
+
+    pub fn with_font_size(mut self, font_size: u32) -> Self {
+        self.font_size = font_size;
+        self
+    }
+    pub fn set_font_size(&mut self, font_size: u32) {
+        self.font_size = font_size;
+    }
+
+    pub fn with_text_color(mut self, text_color: Vec4) -> Self {
+        self.text_color = text_color;
+        self
+    }
+
+    pub fn set_text_color(&mut self, text_color: Vec4) {
+        self.text_color = text_color;
+    }
 }

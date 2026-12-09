@@ -1,5 +1,6 @@
 use crate::ui_layout::{
-    layouter::UILayouter, LayoutDirection, Padding, Sizing, UIElement, UIElementId,
+    layouter::UILayouter, LayoutDirection, Padding, Sizing, UIElement, UIElementBuildResult,
+    UIElementId,
 };
 use gbase::glam::Vec4;
 
@@ -21,7 +22,7 @@ impl UIBuilder {
         self.element
     }
 
-    pub fn draw(self, layouter: &mut UILayouter) -> UIElementId {
+    pub fn draw(self, layouter: &mut UILayouter) -> UIElementBuildResult<()> {
         let element = self.element();
         element.build(layouter)
     }
@@ -77,11 +78,11 @@ impl UIContainerBuilder {
         self,
         layouter: &mut UILayouter,
         children: F,
-    ) -> (UIElementId, R) {
+    ) -> UIElementBuildResult<R> {
         self.element().build_with_children(layouter, children)
     }
 
-    pub fn draw(self, layouter: &mut UILayouter) -> UIElementId {
+    pub fn draw(self, layouter: &mut UILayouter) -> UIElementBuildResult<()> {
         self.builder.draw(layouter)
     }
 
@@ -105,7 +106,7 @@ impl UITextBuilder {
         self.ui_element
     }
 
-    pub fn draw(self, layouter: &mut UILayouter) -> UIElementId {
+    pub fn draw(self, layouter: &mut UILayouter) -> UIElementBuildResult<()> {
         let element = self.element();
         element.build(layouter)
     }
