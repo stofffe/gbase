@@ -23,7 +23,7 @@ impl UIBuilder {
 
     pub fn draw(self, layouter: &mut UILayouter) -> UIElementId {
         let element = self.element();
-        element.draw(layouter)
+        element.build(layouter)
     }
 
     // TODO: set content type?
@@ -78,7 +78,7 @@ impl UIContainerBuilder {
         layouter: &mut UILayouter,
         children: F,
     ) -> (UIElementId, R) {
-        self.element().draw_with_children(layouter, children)
+        self.element().build_with_children(layouter, children)
     }
 
     pub fn draw(self, layouter: &mut UILayouter) -> UIElementId {
@@ -107,7 +107,7 @@ impl UITextBuilder {
 
     pub fn draw(self, layouter: &mut UILayouter) -> UIElementId {
         let element = self.element();
-        element.draw(layouter)
+        element.build(layouter)
     }
 
     pub fn text_color(mut self, text_color: Vec4) -> Self {

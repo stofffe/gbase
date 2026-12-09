@@ -103,10 +103,10 @@ fn multiple_top_level() {
 
     let elem1 = UIElement::new()
         .with_sizing_x(Fixed(300.0))
-        .draw(&mut layouter);
+        .build(&mut layouter);
     let elem2 = UIElement::new()
         .with_sizing_x(Fixed(200.0))
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -126,7 +126,7 @@ fn fixed_in_root() {
     let elem1 = UIElement::new()
         .with_sizing_x(Fixed(200.0))
         .with_sizing_y(Fixed(100.0))
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -142,11 +142,11 @@ fn fixed_in_fixed() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(600.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(200.0))
                 .with_sizing_y(Fixed(300.0))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -166,11 +166,11 @@ fn fixed_in_fit() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Fit)
         .with_sizing_y(Fit)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(200.0))
                 .with_sizing_y(Fixed(300.0))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -190,11 +190,11 @@ fn fixed_in_percent() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Percent(0.5))
         .with_sizing_y(Percent(0.6))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(200.0))
                 .with_sizing_y(Fixed(300.0))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -214,11 +214,11 @@ fn fixed_in_grow() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Grow)
         .with_sizing_y(Grow)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(200.0))
                 .with_sizing_y(Fixed(300.0))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -238,7 +238,7 @@ fn fixed_overflow_stays_fixed() {
     let elem1 = UIElement::new()
         .with_sizing_x(Fixed(400.0))
         .with_sizing_y(Fixed(200.0))
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 300.0, 300.0);
 
@@ -254,14 +254,14 @@ fn fixed_in_fit_in_fit() {
     let (elem1, (elem2, elem3)) = UIElement::new()
         .with_sizing_x(Fit)
         .with_sizing_y(Fit)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fit)
-                .draw_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter| {
                     UIElement::new()
                         .with_sizing_x(Fixed(100.0))
                         .with_sizing_y(Fixed(200.0))
-                        .draw(layouter)
+                        .build(layouter)
                 })
         });
 
@@ -289,7 +289,7 @@ fn fit_in_root() {
     let elem1 = UIElement::new()
         .with_sizing_x(Fit)
         .with_sizing_y(Fit)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -306,11 +306,11 @@ fn fit_in_fixed() {
         .with_layout_direction(LeftToRight)
         .with_sizing_x(Fixed(200.0))
         .with_sizing_y(Fixed(300.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -331,11 +331,11 @@ fn fit_in_fit() {
         .with_layout_direction(LeftToRight)
         .with_sizing_x(Fit)
         .with_sizing_y(Fit)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -356,11 +356,11 @@ fn fit_in_percent() {
         .with_layout_direction(LeftToRight)
         .with_sizing_x(Percent(0.5))
         .with_sizing_y(Percent(0.6))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -381,11 +381,11 @@ fn fit_in_grow() {
         .with_layout_direction(LeftToRight)
         .with_sizing_x(Grow)
         .with_sizing_y(Grow)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -409,7 +409,7 @@ fn percent_in_root() {
     let elem1 = UIElement::new()
         .with_sizing_x(Percent(0.3))
         .with_sizing_y(Percent(0.7))
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -425,11 +425,11 @@ fn percent_in_fixed() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Fixed(400.0))
         .with_sizing_y(Fixed(600.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Percent(0.5))
                 .with_sizing_y(Percent(0.8))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -449,11 +449,11 @@ fn percent_in_fit() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Fit)
         .with_sizing_y(Fit)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Percent(0.5))
                 .with_sizing_y(Percent(0.9))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -473,11 +473,11 @@ fn percent_in_percent() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Percent(0.5))
         .with_sizing_y(Percent(0.7))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Percent(0.5))
                 .with_sizing_y(Percent(1.0))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -497,11 +497,11 @@ fn percent_in_grow() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Grow)
         .with_sizing_y(Grow)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Percent(0.5))
                 .with_sizing_y(Percent(0.9))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -521,15 +521,15 @@ fn percent_in_grow_in_fixed() {
     let (elem1, (elem2, elem3)) = UIElement::new()
         .with_sizing_x(Fixed(1000.0))
         .with_sizing_y(Fixed(1000.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .draw_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter| {
                     UIElement::new()
                         .with_sizing_x(Percent(0.5))
                         .with_sizing_y(Percent(0.9))
-                        .draw(layouter)
+                        .build(layouter)
                 })
         });
 
@@ -557,7 +557,7 @@ fn grow_in_root() {
     let elem1 = UIElement::new()
         .with_sizing_x(Grow)
         .with_sizing_y(Grow)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -573,11 +573,11 @@ fn grow_in_fixed() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Fixed(200.0))
         .with_sizing_y(Fixed(100.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -597,11 +597,11 @@ fn grow_in_fit() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Fit)
         .with_sizing_y(Fit)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -621,11 +621,11 @@ fn grow_in_percent() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Percent(0.4))
         .with_sizing_y(Percent(0.2))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -645,11 +645,11 @@ fn grow_in_grow() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Grow)
         .with_sizing_y(Grow)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -669,9 +669,9 @@ fn grow_distribution_main_axis() {
     let (_, (elem2, elem3)) = UIElement::new()
         .with_layout_direction(LeftToRight)
         .with_sizing_x(Fixed(400.0))
-        .draw_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new().with_sizing_x(Grow).draw(layouter);
-            let elem3 = UIElement::new().with_sizing_x(Grow).draw(layouter);
+        .build_with_children(&mut layouter, |layouter| {
+            let elem2 = UIElement::new().with_sizing_x(Grow).build(layouter);
+            let elem3 = UIElement::new().with_sizing_x(Grow).build(layouter);
             (elem2, elem3)
         });
 
@@ -689,9 +689,9 @@ fn grow_distribution_cross_axis() {
     let (_, (elem2, elem3)) = UIElement::new()
         .with_layout_direction(LeftToRight)
         .with_sizing_y(Fixed(300.0))
-        .draw_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new().with_sizing_y(Grow).draw(layouter);
-            let elem3 = UIElement::new().with_sizing_y(Grow).draw(layouter);
+        .build_with_children(&mut layouter, |layouter| {
+            let elem2 = UIElement::new().with_sizing_y(Grow).build(layouter);
+            let elem3 = UIElement::new().with_sizing_y(Grow).build(layouter);
             (elem2, elem3)
         });
 
@@ -709,13 +709,13 @@ fn grow_can_shrink() {
     let (_, (elem2, elem3)) = UIElement::new()
         .with_layout_direction(LeftToRight)
         .with_sizing_x(Fixed(300.0))
-        .draw_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new().with_sizing_x(Grow).draw(layouter);
+        .build_with_children(&mut layouter, |layouter| {
+            let elem2 = UIElement::new().with_sizing_x(Grow).build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Grow)
                 .with_min_x(200.0)
                 .with_min_y(300.0)
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3)
         });
 
@@ -743,7 +743,7 @@ fn text_with_fit() {
         .with_sizing_x(Fit)
         .with_sizing_y(Fit)
         .with_text(text)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -768,7 +768,7 @@ fn text_with_fixed_width() {
         .with_sizing_x(Fixed(50.0))
         .with_sizing_y(Fit)
         .with_text(text)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -802,17 +802,17 @@ fn text_distribution() {
         .with_sizing_x(Fixed(100.0))
         .with_sizing_y(Fit)
         .with_layout_direction(LeftToRight)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
                 .with_text(text1)
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
                 .with_text(text2)
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3)
         });
 
@@ -849,12 +849,12 @@ fn text_in_fixed_width() {
         .with_sizing_x(Fixed(50.0))
         .with_sizing_y(Fit)
         .with_layout_direction(LeftToRight)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
                 .with_text(text)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -887,16 +887,16 @@ fn text_in_fixed_with_many_children() {
         .with_sizing_x(Fixed(300.0))
         .with_sizing_y(Fit)
         .with_layout_direction(LeftToRight)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Grow)
-                .draw(layouter);
-            let elem3 = UIElement::new().with_text(text).draw(layouter);
+                .build(layouter);
+            let elem3 = UIElement::new().with_text(text).build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fit)
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -930,11 +930,11 @@ fn grow_in_fixed_with_padding() {
         .with_sizing_x(Fixed(200.0))
         .with_sizing_y(Fixed(100.0))
         .with_padding(padding)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -973,11 +973,11 @@ fn percent_in_fixed_with_padding() {
         .with_sizing_x(Fixed(200.0))
         .with_sizing_y(Fixed(100.0))
         .with_padding(padding)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Percent(0.5))
                 .with_sizing_y(Percent(0.9))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -1023,7 +1023,7 @@ fn text_with_padding() {
         .with_sizing_y(Fit)
         .with_text(text)
         .with_padding(padding)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -1054,11 +1054,11 @@ fn text_with_padding_in_fixed_with_padding() {
         .with_sizing_x(Fixed(100.0))
         .with_sizing_y(Fit)
         .with_padding(fixed_padding)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_text(text)
                 .with_padding(text_padding)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -1112,7 +1112,7 @@ fn fixed_larger_than_max_size() {
         .with_sizing_y(Fixed(600.0))
         .with_max_x(180.0)
         .with_max_y(220.0)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -1130,7 +1130,7 @@ fn fit_larger_than_max_size() {
         .with_sizing_y(Fit)
         .with_max_x(180.0)
         .with_max_y(220.0)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -1148,7 +1148,7 @@ fn grow_larger_than_max_size() {
         .with_sizing_y(Grow)
         .with_max_x(180.0)
         .with_max_y(220.0)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -1166,7 +1166,7 @@ fn percent_larger_than_max_size() {
         .with_sizing_y(Percent(0.3)) // 300
         .with_max_x(180.0)
         .with_max_y(220.0)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -1184,11 +1184,11 @@ fn fixed_in_fit_larger_than_max_size() {
         .with_sizing_y(Fit)
         .with_max_x(180.0)
         .with_max_y(220.0)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(300.0))
                 .with_sizing_y(Fixed(400.0))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -1215,7 +1215,7 @@ fn fixed_smaller_than_min_size() {
         .with_sizing_y(Fixed(200.0))
         .with_min_x(250.0)
         .with_min_y(320.0)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -1233,7 +1233,7 @@ fn fit_smaller_than_min_size() {
         .with_sizing_y(Fit)
         .with_min_x(250.0)
         .with_min_y(320.0)
-        .draw(&mut layouter);
+        .build(&mut layouter);
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
 
@@ -1249,13 +1249,13 @@ fn percent_smaller_than_min_size() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Fixed(100.0))
         .with_sizing_y(Fixed(100.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Percent(0.7))
                 .with_sizing_y(Percent(0.8))
                 .with_min_x(250.0)
                 .with_min_y(320.0)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -1275,13 +1275,13 @@ fn grow_smaller_than_min_size() {
     let (elem1, elem2) = UIElement::new()
         .with_sizing_x(Fixed(100.0))
         .with_sizing_y(Fixed(100.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
                 .with_min_x(250.0)
                 .with_min_y(320.0)
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -1308,19 +1308,19 @@ fn alignment_x_start_left_to_right() {
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1348,19 +1348,19 @@ fn alignment_x_start_top_to_bottom() {
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1388,19 +1388,19 @@ fn alignment_x_center_left_to_right() {
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1428,19 +1428,19 @@ fn alignment_x_center_top_to_bottom() {
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1468,19 +1468,19 @@ fn alignment_x_end_left_to_right() {
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1508,19 +1508,19 @@ fn alignment_x_end_top_to_bottom() {
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1548,19 +1548,19 @@ fn alignment_y_start_top_to_bottom() {
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1588,19 +1588,19 @@ fn alignment_y_start_left_to_right() {
         .with_alignment_y(Alignment::Start)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1628,19 +1628,19 @@ fn alignment_y_center_top_to_bottom() {
         .with_alignment_y(Alignment::Center)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1668,19 +1668,19 @@ fn alignment_y_center_left_to_right() {
         .with_alignment_y(Alignment::Center)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1708,19 +1708,19 @@ fn alignment_y_end_top_to_bottom() {
         .with_alignment_y(Alignment::End)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1748,19 +1748,19 @@ fn alignment_y_end_left_to_right() {
         .with_alignment_y(Alignment::End)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let elem2 = UIElement::new()
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fixed(150.0))
-                .draw(layouter);
+                .build(layouter);
             let elem3 = UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(50.0))
-                .draw(layouter);
+                .build(layouter);
             let elem4 = UIElement::new()
                 .with_sizing_x(Fixed(150.0))
                 .with_sizing_y(Fixed(100.0))
-                .draw(layouter);
+                .build(layouter);
             (elem2, elem3, elem4)
         });
 
@@ -1788,11 +1788,11 @@ fn alignment_center_left_to_right() {
         .with_alignment_y(Alignment::Center)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(200.0))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -1815,11 +1815,11 @@ fn alignment_center_top_to_bottom() {
         .with_alignment_y(Alignment::Center)
         .with_sizing_x(Fixed(500.0))
         .with_sizing_y(Fixed(700.0))
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(200.0))
-                .draw(layouter)
+                .build(layouter)
         });
 
     layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
@@ -1858,28 +1858,28 @@ fn navbar_sidebar_statusbar() {
         .with_sizing_x(Sizing::Grow)
         .with_sizing_y(Sizing::Grow)
         .with_layout_direction(LayoutDirection::TopToBottom)
-        .draw_with_children(&mut layouter, |layouter| {
+        .build_with_children(&mut layouter, |layouter| {
             let (elem1_1, (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4)) = UIElement::new()
                 .with_sizing_x(Sizing::Grow)
                 .with_sizing_y(Sizing::Fit)
                 .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                .draw_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter| {
                     let elem1_1_1 = UIElement::new()
                         .with_sizing_x(Sizing::Fixed(100.0))
                         .with_sizing_y(Sizing::Fixed(100.0))
                         .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .draw(layouter);
-                    let elem1_1_2 = UIElement::new().with_sizing_x(Sizing::Grow).draw(layouter);
+                        .build(layouter);
+                    let elem1_1_2 = UIElement::new().with_sizing_x(Sizing::Grow).build(layouter);
                     let elem1_1_3 = UIElement::new()
                         .with_sizing_x(Sizing::Fixed(100.0))
                         .with_sizing_y(Sizing::Fixed(100.0))
                         .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .draw(layouter);
+                        .build(layouter);
                     let elem1_1_4 = UIElement::new()
                         .with_sizing_x(Sizing::Fixed(100.0))
                         .with_sizing_y(Sizing::Fixed(100.0))
                         .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .draw(layouter);
+                        .build(layouter);
                     (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4)
                 });
 
@@ -1887,16 +1887,16 @@ fn navbar_sidebar_statusbar() {
                 .with_sizing_x(Sizing::Grow) // TODO: this adds somehow
                 .with_sizing_y(Sizing::Grow)
                 .with_background_color(vec4(0.1, 0.1, 0.1, 1.0))
-                .draw_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter| {
                     let elem1_2_1 = UIElement::new()
                         .with_sizing_x(Sizing::Percent(0.2))
                         .with_sizing_y(Sizing::Grow)
                         .with_background_color(vec4(0.6, 0.6, 0.6, 1.0))
-                        .draw(layouter);
+                        .build(layouter);
                     let elem1_2_2 = UIElement::new()
                         .with_sizing_x(Sizing::Grow)
                         .with_sizing_y(Sizing::Grow)
-                        .draw(layouter);
+                        .build(layouter);
                     (elem1_2_1, elem1_2_2)
                 });
 
@@ -1904,12 +1904,12 @@ fn navbar_sidebar_statusbar() {
                 .with_sizing_x(Sizing::Grow)
                 .with_sizing_y(Sizing::Fit)
                 .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                .draw_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter| {
                     let elem1_3_1 = UIElement::new()
                         .with_sizing_x(Sizing::Fixed(100.0))
                         .with_sizing_y(Sizing::Fixed(100.0))
                         .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                        .draw(layouter);
+                        .build(layouter);
                     //
                     elem1_3_1
                 });

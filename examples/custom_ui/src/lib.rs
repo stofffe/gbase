@@ -3,12 +3,7 @@ mod ui_layout;
 mod ui_renderer;
 use crate::{
     ui_font::{FontTextMeasurer, UIFonts},
-    ui_layout::{
-        layouter::UILayouter,
-        Padding,
-        Sizing::{self, Fixed, Percent},
-        UIElement,
-    },
+    ui_layout::{layouter::UILayouter, Padding, Sizing, UIElement},
     ui_renderer::UIRenderer,
 };
 use gbase::{
@@ -93,7 +88,7 @@ impl Callbacks for App {
             .with_background_color(GREY)
             .with_padding(Padding::all(10.0))
             .with_child_gap(10.0)
-            .draw_with_children(&mut self.layouter, |layouter| {
+            .build_with_children(&mut self.layouter, |layouter| {
                 UIElement::new()
                     .with_text(
                         "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
@@ -101,19 +96,19 @@ impl Callbacks for App {
                     .with_font_size(64)
                     .with_padding(Padding::all(50.0))
                     .with_background_color(BLUE)
-                    .draw(layouter);
+                    .build(layouter);
                 UIElement::new()
                     .with_sizing_x(Sizing::Fixed(400.0))
                     .with_sizing_y(Sizing::Grow)
                     .with_background_color(GREEN)
-                    .draw(layouter);
+                    .build(layouter);
                 UIElement::new()
                     // .text("Hello my name is bobbyyy")
                     .with_text("ab cd 123")
                     .with_font_size(128)
                     .with_padding(Padding::all(20.0))
                     .with_background_color(BLUE)
-                    .draw(layouter);
+                    .build(layouter);
             });
 
         // UIElement::new()

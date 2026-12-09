@@ -92,7 +92,7 @@ impl UIElement {
     // Draw
     //
 
-    pub fn draw_with_children<F: FnOnce(&mut UILayouter) -> R, R>(
+    pub fn build_with_children<F: FnOnce(&mut UILayouter) -> R, R>(
         self,
         layouter: &mut UILayouter,
         children: F,
@@ -100,7 +100,7 @@ impl UIElement {
         layouter.add_element(self, children)
     }
 
-    pub fn draw(self, layouter: &mut UILayouter) -> UIElementId {
+    pub fn build(self, layouter: &mut UILayouter) -> UIElementId {
         let (id, _) = layouter.add_element(self, |_| {});
         id
     }
