@@ -3,8 +3,8 @@ use gbase::{render, Context};
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
-        Alignment, Axis, ContentType, LayoutDirection, Sizing, TextInfo, UIElement,
-        UIElementBuildResult, UIElementId, ROOT_ELEMENT,
+        Alignment, Axis, ContentType, Interaction, LayoutDirection, Sizing, TextInfo, UIElement,
+        UIElementBuildResult, UIElementIndex, ROOT_ELEMENT,
     },
 };
 
@@ -32,7 +32,7 @@ impl UILayouter {
         &self.elems
     }
 
-    pub fn get_element(&self, handle: impl Into<UIElementId>) -> &UIElement {
+    pub fn get_element(&self, handle: impl Into<UIElementIndex>) -> &UIElement {
         &self.elems[handle.into().0]
     }
 
@@ -42,17 +42,20 @@ impl UILayouter {
         children: F,
     ) -> UIElementBuildResult<R> {
         let element_index = self.open_element(element);
+
         let children = children(self);
+
         self.close_element();
 
         UIElementBuildResult {
-            id: element_index,
+            index: element_index,
             result: children,
+            interaction: Interaction::default(),
         }
     }
 
     /// Add element to stack and set parent as current top of stack
-    fn open_element(&mut self, mut element: UIElement) -> UIElementId {
+    fn open_element(&mut self, mut element: UIElement) -> UIElementIndex {
         // point to parent
         let parent = *self
             .element_stack
@@ -69,7 +72,7 @@ impl UILayouter {
 
         self.element_stack.push(element_index);
 
-        UIElementId(element_index)
+        UIElementIndex(element_index)
     }
 
     fn close_element(&mut self) {

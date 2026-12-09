@@ -10,9 +10,13 @@ use crate::ui_layout::layouter::UILayouter;
 use gbase::glam::{vec4, Vec4};
 
 const ROOT_ELEMENT: usize = 0;
+const DEFAULT_INTERACTION_ID: &str = "DEFAULT_INTERACTION_ID";
 
 #[derive(Debug, Clone)]
 pub struct UIElement {
+    // interaction
+    id: UIElementId,
+
     // general
     content_type: ContentType,
     sizing: [Sizing; 2],
@@ -46,6 +50,9 @@ pub struct UIElement {
 impl UIElement {
     pub fn new() -> Self {
         Self {
+            // interaction
+            id: UIElementId::new(DEFAULT_INTERACTION_ID),
+
             // general
             content_type: ContentType::Children,
             sizing: [Sizing::Fit, Sizing::Fit],
@@ -124,29 +131,57 @@ impl UIElement {
     }
 }
 
-#[derive(Clone, Copy)]
-pub struct UIElementId(usize);
+#[derive(Debug, Clone)]
+pub struct UIElementId(String);
 
-impl From<&UIElementId> for UIElementId {
-    fn from(val: &UIElementId) -> Self {
+impl UIElementId {
+    pub fn new(id: impl Into<String>) -> Self {
+        Self(id.into())
+    }
+}
+
+impl<T: Into<String>> From<T> for UIElementId {
+    fn from(value: T) -> Self {
+        UIElementId::new(value)
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct UIElementIndex(usize);
+
+impl From<&UIElementIndex> for UIElementIndex {
+    fn from(val: &UIElementIndex) -> Self {
         *val
     }
 }
 
-pub struct UIElementBuildResult<R> {
-    id: UIElementId,
-    result: R,
+#[derive(Clone)]
+pub struct Interaction {
+    pressed: bool,
 }
 
-impl<R> From<UIElementBuildResult<R>> for UIElementId {
-    fn from(val: UIElementBuildResult<R>) -> Self {
-        val.id
+impl Default for Interaction {
+    fn default() -> Self {
+        Self { pressed: false }
     }
 }
 
-impl<R> From<&UIElementBuildResult<R>> for UIElementId {
+#[derive(Clone)]
+pub struct UIElementBuildResult<R> {
+    index: UIElementIndex,
+    interaction: Interaction,
+    result: R,
+}
+
+impl<R> From<UIElementBuildResult<R>> for UIElementIndex {
+    fn from(val: UIElementBuildResult<R>) -> Self {
+        val.index
+    }
+}
+
+impl<R> From<&UIElementBuildResult<R>> for UIElementIndex {
     fn from(val: &UIElementBuildResult<R>) -> Self {
-        val.id
+        val.index
     }
 }
 
@@ -294,6 +329,14 @@ pub struct Glyph {
 }
 
 impl UIElement {
+    pub fn with_id(mut self, id: impl Into<UIElementId>) -> Self {
+        self.id = id.into();
+        self
+    }
+    pub fn set_id(&mut self, id: impl Into<UIElementId>) {
+        self.id = id.into();
+    }
+
     //
     // Attributes
     //

@@ -107,6 +107,7 @@ impl Callbacks for App {
                     .with_font_size(128)
                     .with_padding(Padding::all(40.0))
                     .with_background_color(BLUE)
+                    .with_id("hello")
                     .build(layouter);
             });
 

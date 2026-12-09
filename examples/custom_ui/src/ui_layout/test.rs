@@ -546,7 +546,7 @@ fn percent_in_grow_in_fixed() {
                         .build(layouter)
                 });
             let elem3 = &elem2.result;
-            (elem2.id, elem3.id)
+            (elem2.index, elem3.index)
         });
     let (elem2, elem3) = &elem1.result;
 
@@ -1916,7 +1916,7 @@ fn navbar_sidebar_statusbar() {
                     (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4)
                 });
             let (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4) = elem1_1_result.result;
-            let elem1_1 = elem1_1_result.id;
+            let elem1_1 = elem1_1_result.index;
 
             let elem1_2_result = UIElement::new()
                 .with_sizing_x(Sizing::Grow) // TODO: this adds somehow
@@ -1935,7 +1935,7 @@ fn navbar_sidebar_statusbar() {
                     (elem1_2_1, elem1_2_2)
                 });
             let (elem1_2_1, elem1_2_2) = elem1_2_result.result;
-            let elem1_2 = elem1_2_result.id;
+            let elem1_2 = elem1_2_result.index;
 
             let elem1_3_result = UIElement::new()
                 .with_sizing_x(Sizing::Grow)
@@ -1950,8 +1950,8 @@ fn navbar_sidebar_statusbar() {
                     //
                     elem1_3_1
                 });
-            let elem1_3_1 = elem1_3_result.result.id;
-            let elem1_3 = elem1_3_result.id;
+            let elem1_3_1 = elem1_3_result.result.index;
+            let elem1_3 = elem1_3_result.index;
 
             (
                 elem1_1, elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4, elem1_2, elem1_2_1, elem1_2_2,
