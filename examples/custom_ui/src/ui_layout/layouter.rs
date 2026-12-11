@@ -1,5 +1,3 @@
-use gbase::{render, Context};
-
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
@@ -11,29 +9,45 @@ use crate::{
 pub struct UILayouter {
     elems: Vec<UIElement>,
     element_stack: Vec<usize>,
+
+    last_elems: Vec<UIElement>,
 }
 
 impl UILayouter {
     pub fn new() -> Self {
-        let mut layouter = Self {
+        Self {
             elems: Vec::new(),
             element_stack: Vec::new(),
-        };
-        layouter.reset();
-        layouter
+            last_elems: Vec::new(),
+        }
     }
 
-    pub fn reset(&mut self) {
-        self.elems = vec![UIElement::new()];
+    pub fn start_frame(
+        &mut self,
+        width: f32,
+        height: f32,
+        text_measurer: &mut impl TextMeasurer,
+        draw: impl FnOnce(&mut UILayouter),
+    ) {
+        // setup input
+        self.last_elems = self.elems.clone();
+
+        // reset state
+        let mut root_elem = UIElement::new();
+        root_elem.size[0] = width;
+        root_elem.size[1] = height;
+        self.elems = vec![root_elem];
         self.element_stack = vec![ROOT_ELEMENT];
+
+        // user drawing
+        draw(self);
+
+        // layout
+        self.layout_elements(text_measurer);
     }
 
     pub fn elements(&self) -> &[UIElement] {
         &self.elems
-    }
-
-    pub fn get_element(&self, handle: impl Into<UIElementIndex>) -> &UIElement {
-        &self.elems[handle.into().0]
     }
 
     pub fn add_element<F: FnOnce(&mut UILayouter) -> R, R>(
@@ -41,11 +55,37 @@ impl UILayouter {
         element: UIElement,
         children: F,
     ) -> UIElementBuildResult<R> {
-        let element_index = self.open_element(element);
+        // Open element
+
+        let mut element = element;
+
+        // set parent
+        let parent_index = *self
+            .element_stack
+            .last()
+            .expect("element stack should not be empty when opening an element");
+        element.parent = parent_index;
+
+        // add element to global state
+        self.elems.push(element);
+
+        // add element to parents child list
+        let element_index = self.elems.len() - 1;
+        self.elems[parent_index].children.push(element_index);
+
+        self.element_stack.push(element_index);
+
+        let element_index = UIElementIndex(element_index);
+
+        // Handle children
 
         let children = children(self);
 
-        self.close_element();
+        // Close element
+
+        self.element_stack
+            .pop()
+            .expect("element stack should never be empty when closing an element");
 
         UIElementBuildResult {
             index: element_index,
@@ -54,56 +94,7 @@ impl UILayouter {
         }
     }
 
-    /// Add element to stack and set parent as current top of stack
-    fn open_element(&mut self, mut element: UIElement) -> UIElementIndex {
-        // point to parent
-        let parent = *self
-            .element_stack
-            .last()
-            .expect("element stack can not be empty");
-        element.parent = parent;
-
-        // add element to global state
-        self.elems.push(element);
-
-        // add element to parents child list
-        let element_index = self.elems.len() - 1;
-        self.elems[parent].children.push(element_index);
-
-        self.element_stack.push(element_index);
-
-        UIElementIndex(element_index)
-    }
-
-    fn close_element(&mut self) {
-        self.element_stack
-            .pop()
-            .expect("element stack should never be empty when closing an element");
-    }
-
-    /// Layout elements with the screen dimensions as the canvas size
-    pub fn layout_elements_fullscreen(
-        &mut self,
-        ctx: &mut Context,
-        text_measurer: &mut impl TextMeasurer,
-    ) {
-        let screen_size = render::surface_size(ctx);
-        self.layout_elements(
-            text_measurer,
-            screen_size.width as f32,
-            screen_size.height as f32,
-        )
-    }
-
-    pub fn layout_elements(
-        &mut self,
-        text_measurer: &mut impl TextMeasurer,
-        root_width: f32,
-        root_height: f32,
-    ) {
-        self.elems[ROOT_ELEMENT].size[0] = root_width;
-        self.elems[ROOT_ELEMENT].size[1] = root_height;
-
+    pub fn layout_elements(&mut self, text_measurer: &mut impl TextMeasurer) {
         #[cfg(debug_assertions)]
         for elem in 1..self.elems.len() {
             let element = &self.elems[elem];
@@ -130,6 +121,7 @@ impl UILayouter {
         self.percent_grow_shrink_pass(Axis::Y);
 
         self.position_pass(Axis::X);
+
         self.position_pass(Axis::Y);
     }
 
@@ -145,7 +137,7 @@ impl UILayouter {
         for elem in (1..self.elems.len()).rev() {
             let element = &self.elems[elem];
 
-            // 1. Calculate intrinsic sizing
+            // Calculate intrinsic sizing
             let (content_intrinsic_min, content_intrinsic_max) = match element.content_type {
                 ContentType::Text => {
                     let text_info = TextInfo {

@@ -10,7 +10,7 @@ use crate::{
         LayoutDirection::{self, LeftToRight, TopToBottom},
         Padding,
         Sizing::{self, Fit, Fixed, Grow, Percent},
-        TextLayoutResult, TextSizeResult, UIElement, UIElementBuildResult,
+        TextLayoutResult, TextSizeResult, UIElement,
     },
 };
 
@@ -96,22 +96,29 @@ impl TextMeasurer for TestTextMeasurer {
     }
 }
 
+const DEFAULT_TEST_ROOT_WIDTH: f32 = 1000.0;
+const DEFAULT_TEST_ROOT_HEIGHT: f32 = 1000.0;
+
 #[test]
 fn multiple_top_level() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(300.0))
-        .build(&mut layouter);
-    let elem2 = UIElement::new()
-        .with_sizing_x(Fixed(200.0))
-        .build(&mut layouter);
+    layouter.start_frame(
+        DEFAULT_TEST_ROOT_WIDTH,
+        DEFAULT_TEST_ROOT_HEIGHT,
+        &mut measurer,
+        |layouter| {
+            // 1
+            UIElement::new().with_sizing_x(Fixed(300.0)).build(layouter);
+            // 2
+            UIElement::new().with_sizing_x(Fixed(200.0)).build(layouter);
+        },
+    );
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
-
-    assert_eq!(layouter.get_element(&elem1).size[0], 300.0);
-    assert_eq!(layouter.get_element(elem2).size[0], 200.0);
+    let elements = layouter.elements();
+    assert_eq!(elements[1].size[0], 300.0);
+    assert_eq!(elements[2].size[0], 200.0);
 }
 
 //
@@ -123,15 +130,18 @@ fn fixed_in_root() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(200.0))
-        .with_sizing_y(Fixed(100.0))
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(200.0))
+            .with_sizing_y(Fixed(100.0))
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 200.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 100.0);
+    assert_eq!(elements[1].size[0], 200.0);
+    assert_eq!(elements[1].size[1], 100.0);
 }
 
 #[test]
@@ -139,24 +149,27 @@ fn fixed_in_fixed() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(600.0))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fixed(200.0))
-                .with_sizing_y(Fixed(300.0))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(600.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(200.0))
+                    .with_sizing_y(Fixed(300.0))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 500.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 600.0);
+    assert_eq!(elements[1].size[0], 500.0);
+    assert_eq!(elements[1].size[1], 600.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 200.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 300.0);
+    assert_eq!(elements[2].size[0], 200.0);
+    assert_eq!(elements[2].size[1], 300.0);
 }
 
 #[test]
@@ -164,24 +177,27 @@ fn fixed_in_fit() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fixed(200.0))
-                .with_sizing_y(Fixed(300.0))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(200.0))
+                    .with_sizing_y(Fixed(300.0))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 200.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 300.0);
+    assert_eq!(elements[1].size[0], 200.0);
+    assert_eq!(elements[1].size[1], 300.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 200.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 300.0);
+    assert_eq!(elements[2].size[0], 200.0);
+    assert_eq!(elements[2].size[1], 300.0);
 }
 
 #[test]
@@ -189,24 +205,27 @@ fn fixed_in_percent() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Percent(0.5))
-        .with_sizing_y(Percent(0.6))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fixed(200.0))
-                .with_sizing_y(Fixed(300.0))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Percent(0.5))
+            .with_sizing_y(Percent(0.6))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(200.0))
+                    .with_sizing_y(Fixed(300.0))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 500.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 600.0);
+    assert_eq!(elements[1].size[0], 500.0);
+    assert_eq!(elements[1].size[1], 600.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 200.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 300.0);
+    assert_eq!(elements[2].size[0], 200.0);
+    assert_eq!(elements[2].size[1], 300.0);
 }
 
 #[test]
@@ -214,24 +233,27 @@ fn fixed_in_grow() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Grow)
-        .with_sizing_y(Grow)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fixed(200.0))
-                .with_sizing_y(Fixed(300.0))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Grow)
+            .with_sizing_y(Grow)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(200.0))
+                    .with_sizing_y(Fixed(300.0))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
+    assert_eq!(elements[1].size[0], 1000.0);
+    assert_eq!(elements[1].size[1], 1000.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 200.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 300.0);
+    assert_eq!(elements[2].size[0], 200.0);
+    assert_eq!(elements[2].size[1], 300.0);
 }
 
 #[test]
@@ -239,15 +261,18 @@ fn fixed_overflow_stays_fixed() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(400.0))
-        .with_sizing_y(Fixed(200.0))
-        .build(&mut layouter);
+    layouter.start_frame(300.0, 300.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(400.0))
+            .with_sizing_y(Fixed(200.0))
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 300.0, 300.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 400.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 200.0);
+    assert_eq!(elements[1].size[0], 400.0);
+    assert_eq!(elements[1].size[1], 200.0);
 }
 
 #[test]
@@ -255,32 +280,35 @@ fn fixed_in_fit_in_fit() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fit)
-                .build_with_children(layouter, |layouter| {
-                    UIElement::new()
-                        .with_sizing_x(Fixed(100.0))
-                        .with_sizing_y(Fixed(200.0))
-                        .build(layouter)
-                })
-        });
-    let elem2 = &elem1.result;
-    let elem3 = &elem2.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fit)
+                    .build_with_children(layouter, |layouter| {
+                        // 3
+                        UIElement::new()
+                            .with_sizing_x(Fixed(100.0))
+                            .with_sizing_y(Fixed(200.0))
+                            .build(layouter)
+                    })
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 200.0);
+    assert_eq!(elements[1].size[0], 100.0);
+    assert_eq!(elements[1].size[1], 200.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 100.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 200.0);
+    assert_eq!(elements[2].size[0], 100.0);
+    assert_eq!(elements[2].size[1], 200.0);
 
-    assert_eq!(layouter.get_element(elem3).size[0], 100.0);
-    assert_eq!(layouter.get_element(elem3).size[1], 200.0);
+    assert_eq!(elements[3].size[0], 100.0);
+    assert_eq!(elements[3].size[1], 200.0);
 }
 
 //
@@ -292,15 +320,18 @@ fn fit_in_root() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 0.0);
+    assert_eq!(elements[1].size[0], 0.0);
+    assert_eq!(elements[1].size[1], 0.0);
 }
 
 #[test]
@@ -308,25 +339,28 @@ fn fit_in_fixed() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_sizing_x(Fixed(200.0))
-        .with_sizing_y(Fixed(300.0))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fit)
-                .with_sizing_y(Fit)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_sizing_x(Fixed(200.0))
+            .with_sizing_y(Fixed(300.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fit)
+                    .with_sizing_y(Fit)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 200.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 300.0);
+    assert_eq!(elements[1].size[0], 200.0);
+    assert_eq!(elements[1].size[1], 300.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 0.0);
+    assert_eq!(elements[2].size[0], 0.0);
+    assert_eq!(elements[2].size[1], 0.0);
 }
 
 #[test]
@@ -334,25 +368,28 @@ fn fit_in_fit() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fit)
-                .with_sizing_y(Fit)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fit)
+                    .with_sizing_y(Fit)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 0.0);
+    assert_eq!(elements[1].size[0], 0.0);
+    assert_eq!(elements[1].size[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 0.0);
+    assert_eq!(elements[2].size[0], 0.0);
+    assert_eq!(elements[2].size[1], 0.0);
 }
 
 #[test]
@@ -360,25 +397,28 @@ fn fit_in_percent() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_sizing_x(Percent(0.5))
-        .with_sizing_y(Percent(0.6))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fit)
-                .with_sizing_y(Fit)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_sizing_x(Percent(0.5))
+            .with_sizing_y(Percent(0.6))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fit)
+                    .with_sizing_y(Fit)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 500.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 600.0);
+    assert_eq!(elements[1].size[0], 500.0);
+    assert_eq!(elements[1].size[1], 600.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 0.0);
+    assert_eq!(elements[2].size[0], 0.0);
+    assert_eq!(elements[2].size[1], 0.0);
 }
 
 #[test]
@@ -386,25 +426,28 @@ fn fit_in_grow() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_sizing_x(Grow)
-        .with_sizing_y(Grow)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fit)
-                .with_sizing_y(Fit)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_sizing_x(Grow)
+            .with_sizing_y(Grow)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fit)
+                    .with_sizing_y(Fit)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
+    assert_eq!(elements[1].size[0], 1000.0);
+    assert_eq!(elements[1].size[1], 1000.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 0.0);
+    assert_eq!(elements[2].size[0], 0.0);
+    assert_eq!(elements[2].size[1], 0.0);
 }
 
 //
@@ -416,15 +459,18 @@ fn percent_in_root() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Percent(0.3))
-        .with_sizing_y(Percent(0.7))
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Percent(0.3))
+            .with_sizing_y(Percent(0.7))
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 300.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 700.0);
+    assert_eq!(elements[1].size[0], 300.0);
+    assert_eq!(elements[1].size[1], 700.0);
 }
 
 #[test]
@@ -432,24 +478,27 @@ fn percent_in_fixed() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(400.0))
-        .with_sizing_y(Fixed(600.0))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Percent(0.5))
-                .with_sizing_y(Percent(0.8))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(400.0))
+            .with_sizing_y(Fixed(600.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Percent(0.5))
+                    .with_sizing_y(Percent(0.8))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 400.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 600.0);
+    assert_eq!(elements[1].size[0], 400.0);
+    assert_eq!(elements[1].size[1], 600.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 200.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 480.0);
+    assert_eq!(elements[2].size[0], 200.0);
+    assert_eq!(elements[2].size[1], 480.0);
 }
 
 #[test]
@@ -457,24 +506,27 @@ fn percent_in_fit() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Percent(0.5))
-                .with_sizing_y(Percent(0.9))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Percent(0.5))
+                    .with_sizing_y(Percent(0.9))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 0.0);
+    assert_eq!(elements[1].size[0], 0.0);
+    assert_eq!(elements[1].size[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 0.0);
+    assert_eq!(elements[2].size[0], 0.0);
+    assert_eq!(elements[2].size[1], 0.0);
 }
 
 #[test]
@@ -482,24 +534,27 @@ fn percent_in_percent() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Percent(0.5))
-        .with_sizing_y(Percent(0.7))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Percent(0.5))
-                .with_sizing_y(Percent(1.0))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Percent(0.5))
+            .with_sizing_y(Percent(0.7))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Percent(0.5))
+                    .with_sizing_y(Percent(1.0))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 500.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 700.0);
+    assert_eq!(elements[1].size[0], 500.0);
+    assert_eq!(elements[1].size[1], 700.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 250.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 700.0);
+    assert_eq!(elements[2].size[0], 250.0);
+    assert_eq!(elements[2].size[1], 700.0);
 }
 
 #[test]
@@ -507,24 +562,25 @@ fn percent_in_grow() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Grow)
-        .with_sizing_y(Grow)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Percent(0.5))
-                .with_sizing_y(Percent(0.9))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        UIElement::new()
+            .with_sizing_x(Grow)
+            .with_sizing_y(Grow)
+            .build_with_children(layouter, |layouter| {
+                UIElement::new()
+                    .with_sizing_x(Percent(0.5))
+                    .with_sizing_y(Percent(0.9))
+                    .build(layouter) // 2
+            }); // 1
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
+    assert_eq!(elements[1].size[0], 1000.0);
+    assert_eq!(elements[1].size[1], 1000.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 500.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 900.0);
+    assert_eq!(elements[2].size[0], 500.0);
+    assert_eq!(elements[2].size[1], 900.0);
 }
 
 #[test]
@@ -532,34 +588,36 @@ fn percent_in_grow_in_fixed() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(1000.0))
-        .with_sizing_y(Fixed(1000.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Grow)
-                .with_sizing_y(Grow)
-                .build_with_children(layouter, |layouter| {
-                    UIElement::new()
-                        .with_sizing_x(Percent(0.5))
-                        .with_sizing_y(Percent(0.9))
-                        .build(layouter)
-                });
-            let elem3 = &elem2.result;
-            (elem2.index, elem3.index)
-        });
-    let (elem2, elem3) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(1000.0))
+            .with_sizing_y(Fixed(1000.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Grow)
+                    .with_sizing_y(Grow)
+                    .build_with_children(layouter, |layouter| {
+                        // 3
+                        UIElement::new()
+                            .with_sizing_x(Percent(0.5))
+                            .with_sizing_y(Percent(0.9))
+                            .build(layouter)
+                    });
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
+    assert_eq!(elements[1].size[0], 1000.0);
+    assert_eq!(elements[1].size[1], 1000.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 1000.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 1000.0);
+    assert_eq!(elements[2].size[0], 1000.0);
+    assert_eq!(elements[2].size[1], 1000.0);
 
-    assert_eq!(layouter.get_element(elem3).size[0], 500.0);
-    assert_eq!(layouter.get_element(elem3).size[1], 900.0);
+    assert_eq!(elements[3].size[0], 500.0);
+    assert_eq!(elements[3].size[1], 900.0);
 }
 
 //
@@ -571,15 +629,18 @@ fn grow_in_root() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Grow)
-        .with_sizing_y(Grow)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Grow)
+            .with_sizing_y(Grow)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
+    assert_eq!(elements[1].size[0], 1000.0);
+    assert_eq!(elements[1].size[1], 1000.0);
 }
 
 #[test]
@@ -587,24 +648,27 @@ fn grow_in_fixed() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(200.0))
-        .with_sizing_y(Fixed(100.0))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Grow)
-                .with_sizing_y(Grow)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(200.0))
+            .with_sizing_y(Fixed(100.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Grow)
+                    .with_sizing_y(Grow)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 200.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 100.0);
+    assert_eq!(elements[1].size[0], 200.0);
+    assert_eq!(elements[1].size[1], 100.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 200.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 100.0);
+    assert_eq!(elements[2].size[0], 200.0);
+    assert_eq!(elements[2].size[1], 100.0);
 }
 
 #[test]
@@ -612,24 +676,27 @@ fn grow_in_fit() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Grow)
-                .with_sizing_y(Grow)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Grow)
+                    .with_sizing_y(Grow)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 0.0);
+    assert_eq!(elements[1].size[0], 0.0);
+    assert_eq!(elements[1].size[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 0.0);
+    assert_eq!(elements[2].size[0], 0.0);
+    assert_eq!(elements[2].size[1], 0.0);
 }
 
 #[test]
@@ -637,24 +704,27 @@ fn grow_in_percent() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Percent(0.4))
-        .with_sizing_y(Percent(0.2))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Grow)
-                .with_sizing_y(Grow)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Percent(0.4))
+            .with_sizing_y(Percent(0.2))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Grow)
+                    .with_sizing_y(Grow)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 400.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 200.0);
+    assert_eq!(elements[1].size[0], 400.0);
+    assert_eq!(elements[1].size[1], 200.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 400.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 200.0);
+    assert_eq!(elements[2].size[0], 400.0);
+    assert_eq!(elements[2].size[1], 200.0);
 }
 
 #[test]
@@ -662,24 +732,27 @@ fn grow_in_grow() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Grow)
-        .with_sizing_y(Grow)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Grow)
-                .with_sizing_y(Grow)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Grow)
+            .with_sizing_y(Grow)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Grow)
+                    .with_sizing_y(Grow)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
+    assert_eq!(elements[1].size[0], 1000.0);
+    assert_eq!(elements[1].size[1], 1000.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 1000.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 1000.0);
+    assert_eq!(elements[2].size[0], 1000.0);
+    assert_eq!(elements[2].size[1], 1000.0);
 }
 
 #[test]
@@ -687,20 +760,23 @@ fn grow_distribution_main_axis() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_sizing_x(Fixed(400.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new().with_sizing_x(Grow).build(layouter);
-            let elem3 = UIElement::new().with_sizing_x(Grow).build(layouter);
-            (elem2, elem3)
-        });
-    let (elem2, elem3) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_sizing_x(Fixed(400.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new().with_sizing_x(Grow).build(layouter);
+                // 3
+                UIElement::new().with_sizing_x(Grow).build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(elem2).size[0], 200.0);
-    assert_eq!(layouter.get_element(elem3).size[0], 200.0);
+    assert_eq!(elements[2].size[0], 200.0);
+    assert_eq!(elements[3].size[0], 200.0);
 }
 
 #[test]
@@ -708,20 +784,23 @@ fn grow_distribution_cross_axis() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_sizing_y(Fixed(300.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new().with_sizing_y(Grow).build(layouter);
-            let elem3 = UIElement::new().with_sizing_y(Grow).build(layouter);
-            (elem2, elem3)
-        });
-    let (elem2, elem3) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_sizing_y(Fixed(300.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new().with_sizing_y(Grow).build(layouter);
+                // 3
+                UIElement::new().with_sizing_y(Grow).build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(elem2).size[1], 300.0);
-    assert_eq!(layouter.get_element(elem3).size[1], 300.0);
+    assert_eq!(elements[2].size[1], 300.0);
+    assert_eq!(elements[3].size[1], 300.0);
 }
 
 #[test]
@@ -729,27 +808,30 @@ fn grow_can_shrink() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_sizing_x(Fixed(300.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new().with_sizing_x(Grow).build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Grow)
-                .with_min_x(200.0)
-                .with_min_y(300.0)
-                .build(layouter);
-            (elem2, elem3)
-        });
-    let (elem2, elem3) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_sizing_x(Fixed(300.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new().with_sizing_x(Grow).build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Grow)
+                    .with_min_x(200.0)
+                    .with_min_y(300.0)
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
     // elem2 will initally grow to 150
     // elem3 will then grow to 150 but min size will make it 200
     // elem2 will then shrink to 100
-    assert_eq!(layouter.get_element(elem2).size[0], 100.0);
-    assert_eq!(layouter.get_element(elem3).size[0], 200.0);
+    assert_eq!(elements[2].size[0], 100.0);
+    assert_eq!(elements[3].size[0], 200.0);
 }
 
 //
@@ -763,19 +845,19 @@ fn text_with_fit() {
 
     let text = "hello duuude";
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .with_text(text)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .with_text(text)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(
-        layouter.get_element(&elem1).size[0],
-        measurer.char_width * text.len() as f32
-    );
-    assert_eq!(layouter.get_element(&elem1).size[1], measurer.char_height);
+    assert_eq!(elements[1].size[0], measurer.char_width * text.len() as f32);
+    assert_eq!(elements[1].size[1], measurer.char_height);
 }
 
 #[test]
@@ -788,19 +870,19 @@ fn text_with_fixed_width() {
     // bro
     let text = "hello bro";
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(50.0))
-        .with_sizing_y(Fit)
-        .with_text(text)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(50.0))
+            .with_sizing_y(Fit)
+            .with_text(text)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 50.0);
-    assert_eq!(
-        layouter.get_element(&elem1).size[1],
-        measurer.char_height * 2.0
-    );
+    assert_eq!(elements[1].size[0], 50.0);
+    assert_eq!(elements[1].size[1], measurer.char_height * 2.0);
 }
 
 #[test]
@@ -822,38 +904,41 @@ fn text_distribution() {
     // bro
     let text2 = "hello bro";
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(100.0))
-        .with_sizing_y(Fit)
-        .with_layout_direction(LeftToRight)
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fit)
-                .with_sizing_y(Fit)
-                .with_text(text1)
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fit)
-                .with_sizing_y(Fit)
-                .with_text(text2)
-                .build(layouter);
-            (elem2, elem3)
-        });
-    let (elem2, elem3) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(100.0))
+            .with_sizing_y(Fit)
+            .with_layout_direction(LeftToRight)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fit)
+                    .with_sizing_y(Fit)
+                    .with_text(text1)
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fit)
+                    .with_sizing_y(Fit)
+                    .with_text(text2)
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
     let wrapped_text1_height = measurer.char_height * 6.0;
     let wrapped_text2_height = measurer.char_height * 2.0;
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], wrapped_text1_height);
+    assert_eq!(elements[1].size[0], 100.0);
+    assert_eq!(elements[1].size[1], wrapped_text1_height);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 50.0);
-    assert_eq!(layouter.get_element(elem2).size[1], wrapped_text1_height);
+    assert_eq!(elements[2].size[0], 50.0);
+    assert_eq!(elements[2].size[1], wrapped_text1_height);
 
-    assert_eq!(layouter.get_element(elem3).size[0], 50.0);
-    assert_eq!(layouter.get_element(elem3).size[1], wrapped_text2_height);
+    assert_eq!(elements[3].size[0], 50.0);
+    assert_eq!(elements[3].size[1], wrapped_text2_height);
 }
 
 #[test]
@@ -870,28 +955,31 @@ fn text_in_fixed_width() {
     // bike
     let text = "hello bro i saw a rad electric bike";
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(50.0))
-        .with_sizing_y(Fit)
-        .with_layout_direction(LeftToRight)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fit)
-                .with_sizing_y(Fit)
-                .with_text(text)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(50.0))
+            .with_sizing_y(Fit)
+            .with_layout_direction(LeftToRight)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fit)
+                    .with_sizing_y(Fit)
+                    .with_text(text)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
     let wrapped_text_height = measurer.char_height * 6.0;
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 50.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], wrapped_text_height);
+    assert_eq!(elements[1].size[0], 50.0);
+    assert_eq!(elements[1].size[1], wrapped_text_height);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 50.0);
-    assert_eq!(layouter.get_element(elem2).size[1], wrapped_text_height);
+    assert_eq!(elements[2].size[0], 50.0);
+    assert_eq!(elements[2].size[1], wrapped_text_height);
 }
 
 #[test]
@@ -909,37 +997,41 @@ fn text_in_fixed_with_many_children() {
     let text = "hello bro i saw a rad electric bike";
     let wrapped_text_height = measurer.char_height * 6.0;
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(300.0))
-        .with_sizing_y(Fit)
-        .with_layout_direction(LeftToRight)
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Grow)
-                .build(layouter);
-            let elem3 = UIElement::new().with_text(text).build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fit)
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(300.0))
+            .with_sizing_y(Fit)
+            .with_layout_direction(LeftToRight)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Grow)
+                    .build(layouter);
+                // 3
+                UIElement::new().with_text(text).build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fit)
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 300.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], wrapped_text_height);
+    assert_eq!(elements[1].size[0], 300.0);
+    assert_eq!(elements[1].size[1], wrapped_text_height);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 100.0);
-    assert_eq!(layouter.get_element(elem2).size[1], wrapped_text_height);
+    assert_eq!(elements[2].size[0], 100.0);
+    assert_eq!(elements[2].size[1], wrapped_text_height);
 
-    assert_eq!(layouter.get_element(elem3).size[0], 50.0);
-    assert_eq!(layouter.get_element(elem3).size[1], wrapped_text_height);
+    assert_eq!(elements[3].size[0], 50.0);
+    assert_eq!(elements[3].size[1], wrapped_text_height);
 
-    assert_eq!(layouter.get_element(elem4).size[0], 150.0);
-    assert_eq!(layouter.get_element(elem4).size[1], 0.0);
+    assert_eq!(elements[4].size[0], 150.0);
+    assert_eq!(elements[4].size[1], 0.0);
 }
 
 //
@@ -953,41 +1045,38 @@ fn grow_in_fixed_with_padding() {
 
     let padding = Padding::all(10.0);
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(200.0))
-        .with_sizing_y(Fixed(100.0))
-        .with_padding(padding)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Grow)
-                .with_sizing_y(Grow)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(200.0))
+            .with_sizing_y(Fixed(100.0))
+            .with_padding(padding)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Grow)
+                    .with_sizing_y(Grow)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
     // size
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 200.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 100.0);
+    assert_eq!(elements[1].size[0], 200.0);
+    assert_eq!(elements[1].size[1], 100.0);
 
-    assert_eq!(
-        layouter.get_element(elem2).size[0],
-        200.0 - padding.horizontal_sum()
-    );
-    assert_eq!(
-        layouter.get_element(elem2).size[1],
-        100.0 - padding.vertical_sum()
-    );
+    assert_eq!(elements[2].size[0], 200.0 - padding.horizontal_sum());
+    assert_eq!(elements[2].size[1], 100.0 - padding.vertical_sum());
 
     // pos
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem2).pos[0], padding.left);
-    assert_eq!(layouter.get_element(elem2).pos[1], padding.top);
+    assert_eq!(elements[2].pos[0], padding.left);
+    assert_eq!(elements[2].pos[1], padding.top);
 }
 
 #[test]
@@ -997,41 +1086,41 @@ fn percent_in_fixed_with_padding() {
 
     let padding = Padding::all(10.0);
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(200.0))
-        .with_sizing_y(Fixed(100.0))
-        .with_padding(padding)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Percent(0.5))
-                .with_sizing_y(Percent(0.9))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(200.0))
+            .with_sizing_y(Fixed(100.0))
+            .with_padding(padding)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Percent(0.5))
+                    .with_sizing_y(Percent(0.9))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
     // size
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 200.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 100.0);
+    assert_eq!(elements[1].size[0], 200.0);
+    assert_eq!(elements[1].size[1], 100.0);
 
     assert_eq!(
-        layouter.get_element(elem2).size[0],
+        elements[2].size[0],
         (200.0 - padding.horizontal_sum()) * 0.5
     );
-    assert_eq!(
-        layouter.get_element(elem2).size[1],
-        (100.0 - padding.vertical_sum()) * 0.9
-    );
+    assert_eq!(elements[2].size[1], (100.0 - padding.vertical_sum()) * 0.9);
 
     // pos
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem2).pos[0], padding.left);
-    assert_eq!(layouter.get_element(elem2).pos[1], padding.top);
+    assert_eq!(elements[2].pos[0], padding.left);
+    assert_eq!(elements[2].pos[1], padding.top);
 }
 
 #[test]
@@ -1047,20 +1136,23 @@ fn text_with_padding() {
     let wrapped_text_height = measurer.char_height * 3.0;
     let padding = Padding::all(10.0);
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(100.0))
-        .with_sizing_y(Fit)
-        .with_text(text)
-        .with_padding(padding)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(100.0))
+            .with_sizing_y(Fit)
+            .with_text(text)
+            .with_padding(padding)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
     // size
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
+    assert_eq!(elements[1].size[0], 100.0);
     assert_eq!(
-        layouter.get_element(&elem1).size[1],
+        elements[1].size[1],
         wrapped_text_height + padding.vertical_sum(),
     );
 }
@@ -1079,51 +1171,51 @@ fn text_with_padding_in_fixed_with_padding() {
     let fixed_padding = Padding::all(10.0);
     let text_padding = Padding::all(10.0);
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(100.0))
-        .with_sizing_y(Fit)
-        .with_padding(fixed_padding)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_text(text)
-                .with_padding(text_padding)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(100.0))
+            .with_sizing_y(Fit)
+            .with_padding(fixed_padding)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_text(text)
+                    .with_padding(text_padding)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
     // size
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
+    assert_eq!(elements[1].size[0], 100.0);
     assert_eq!(
-        layouter.get_element(&elem1).size[1],
+        elements[1].size[1],
         wrapped_text_height + text_padding.vertical_sum() + fixed_padding.vertical_sum() // because fit
     ); // expected 90 got 70
 
+    assert_eq!(elements[2].size[0], 100.0 - text_padding.horizontal_sum());
     assert_eq!(
-        layouter.get_element(elem2).size[0],
-        100.0 - text_padding.horizontal_sum()
-    );
-    assert_eq!(
-        layouter.get_element(elem2).size[1],
+        elements[2].size[1],
         wrapped_text_height + text_padding.vertical_sum()
     );
 
     // pos
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem2).pos[0], fixed_padding.left);
-    assert_eq!(layouter.get_element(elem2).pos[1], fixed_padding.top);
+    assert_eq!(elements[2].pos[0], fixed_padding.left);
+    assert_eq!(elements[2].pos[1], fixed_padding.top);
 
     assert_eq!(
-        layouter.get_element(elem2).content_pos(Axis::X),
+        elements[2].content_pos(Axis::X),
         fixed_padding.left + text_padding.left
     );
     assert_eq!(
-        layouter.get_element(elem2).content_pos(Axis::Y),
+        elements[2].content_pos(Axis::Y),
         fixed_padding.top + text_padding.top
     );
 }
@@ -1137,17 +1229,20 @@ fn fixed_larger_than_max_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(400.0))
-        .with_sizing_y(Fixed(600.0))
-        .with_max_x(180.0)
-        .with_max_y(220.0)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(400.0))
+            .with_sizing_y(Fixed(600.0))
+            .with_max_x(180.0)
+            .with_max_y(220.0)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 220.0); // 1000
+    assert_eq!(elements[1].size[0], 180.0);
+    assert_eq!(elements[1].size[1], 220.0); // 1001
 }
 
 #[test]
@@ -1155,17 +1250,20 @@ fn fit_larger_than_max_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .with_max_x(180.0)
-        .with_max_y(220.0)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .with_max_x(180.0)
+            .with_max_y(220.0)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 0.0);
+    assert_eq!(elements[1].size[0], 0.0);
+    assert_eq!(elements[1].size[1], 0.0);
 }
 
 #[test]
@@ -1173,17 +1271,20 @@ fn grow_larger_than_max_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Grow)
-        .with_sizing_y(Grow)
-        .with_max_x(180.0)
-        .with_max_y(220.0)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Grow)
+            .with_sizing_y(Grow)
+            .with_max_x(180.0)
+            .with_max_y(220.0)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 220.0);
+    assert_eq!(elements[1].size[0], 180.0);
+    assert_eq!(elements[1].size[1], 220.0);
 }
 
 #[test]
@@ -1191,17 +1292,20 @@ fn percent_larger_than_max_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Percent(0.5)) // 500
-        .with_sizing_y(Percent(0.3)) // 300
-        .with_max_x(180.0)
-        .with_max_y(220.0)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Percent(0.5))
+            .with_sizing_y(Percent(0.3))
+            .with_max_x(180.0)
+            .with_max_y(220.0)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 220.0);
+    assert_eq!(elements[1].size[0], 180.0);
+    assert_eq!(elements[1].size[1], 220.0);
 }
 
 #[test]
@@ -1209,27 +1313,30 @@ fn fixed_in_fit_larger_than_max_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .with_max_x(180.0)
-        .with_max_y(220.0)
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fixed(300.0))
-                .with_sizing_y(Fixed(400.0))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .with_max_x(180.0)
+            .with_max_y(220.0)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(300.0))
+                    .with_sizing_y(Fixed(400.0))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 180.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 220.0);
+    assert_eq!(elements[1].size[0], 180.0);
+    assert_eq!(elements[1].size[1], 220.0);
 
     // parent bounds should not affect child with fixed size
-    assert_eq!(layouter.get_element(elem2).size[0], 300.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 400.0);
+    assert_eq!(elements[2].size[0], 300.0);
+    assert_eq!(elements[2].size[1], 400.0);
 }
 
 //
@@ -1241,17 +1348,20 @@ fn fixed_smaller_than_min_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(100.0))
-        .with_sizing_y(Fixed(200.0))
-        .with_min_x(250.0)
-        .with_min_y(320.0)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(100.0))
+            .with_sizing_y(Fixed(200.0))
+            .with_min_x(250.0)
+            .with_min_y(320.0)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 250.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 320.0);
+    assert_eq!(elements[1].size[0], 250.0);
+    assert_eq!(elements[1].size[1], 320.0);
 }
 
 #[test]
@@ -1259,17 +1369,20 @@ fn fit_smaller_than_min_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fit)
-        .with_sizing_y(Fit)
-        .with_min_x(250.0)
-        .with_min_y(320.0)
-        .build(&mut layouter);
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fit)
+            .with_sizing_y(Fit)
+            .with_min_x(250.0)
+            .with_min_y(320.0)
+            .build(layouter);
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 250.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 320.0);
+    assert_eq!(elements[1].size[0], 250.0);
+    assert_eq!(elements[1].size[1], 320.0);
 }
 
 #[test]
@@ -1277,26 +1390,29 @@ fn percent_smaller_than_min_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(100.0))
-        .with_sizing_y(Fixed(100.0))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Percent(0.7))
-                .with_sizing_y(Percent(0.8))
-                .with_min_x(250.0)
-                .with_min_y(320.0)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(100.0))
+            .with_sizing_y(Fixed(100.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Percent(0.7))
+                    .with_sizing_y(Percent(0.8))
+                    .with_min_x(250.0)
+                    .with_min_y(320.0)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 100.0);
+    assert_eq!(elements[1].size[0], 100.0);
+    assert_eq!(elements[1].size[1], 100.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 250.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 320.0);
+    assert_eq!(elements[2].size[0], 250.0);
+    assert_eq!(elements[2].size[1], 320.0);
 }
 
 #[test]
@@ -1304,26 +1420,29 @@ fn grow_smaller_than_min_size() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Fixed(100.0))
-        .with_sizing_y(Fixed(100.0))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Grow)
-                .with_sizing_y(Grow)
-                .with_min_x(250.0)
-                .with_min_y(320.0)
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Fixed(100.0))
+            .with_sizing_y(Fixed(100.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Grow)
+                    .with_sizing_y(Grow)
+                    .with_min_x(250.0)
+                    .with_min_y(320.0)
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 100.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 100.0);
+    assert_eq!(elements[1].size[0], 100.0);
+    assert_eq!(elements[1].size[1], 100.0);
 
-    assert_eq!(layouter.get_element(elem2).size[0], 250.0);
-    assert_eq!(layouter.get_element(elem2).size[1], 320.0);
+    assert_eq!(elements[2].size[0], 250.0);
+    assert_eq!(elements[2].size[1], 320.0);
 }
 
 //
@@ -1335,40 +1454,44 @@ fn alignment_x_start_left_to_right() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_alignment_x(Alignment::Start)
-        .with_alignment_y(Alignment::Start)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_alignment_x(Alignment::Start)
+            .with_alignment_y(Alignment::Start)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 50.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 150.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[3].pos[0], 50.0);
+    assert_eq!(elements[4].pos[0], 150.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+    assert_eq!(elements[3].pos[1], 0.0);
+    assert_eq!(elements[4].pos[1], 0.0);
 }
 
 #[test]
@@ -1376,40 +1499,44 @@ fn alignment_x_start_top_to_bottom() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(TopToBottom)
-        .with_alignment_x(Alignment::Start)
-        .with_alignment_y(Alignment::Start)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(TopToBottom)
+            .with_alignment_x(Alignment::Start)
+            .with_alignment_y(Alignment::Start)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[3].pos[0], 0.0);
+    assert_eq!(elements[4].pos[0], 0.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 150.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 200.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+    assert_eq!(elements[3].pos[1], 150.0);
+    assert_eq!(elements[4].pos[1], 200.0);
 }
 
 #[test]
@@ -1417,40 +1544,44 @@ fn alignment_x_center_left_to_right() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_alignment_x(Alignment::Center)
-        .with_alignment_y(Alignment::Start)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_alignment_x(Alignment::Center)
+            .with_alignment_y(Alignment::Start)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 100.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 150.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 250.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 100.0);
+    assert_eq!(elements[3].pos[0], 150.0);
+    assert_eq!(elements[4].pos[0], 250.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+    assert_eq!(elements[3].pos[1], 0.0);
+    assert_eq!(elements[4].pos[1], 0.0);
 }
 
 #[test]
@@ -1458,40 +1589,44 @@ fn alignment_x_center_top_to_bottom() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(TopToBottom)
-        .with_alignment_x(Alignment::Center)
-        .with_alignment_y(Alignment::Start)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(TopToBottom)
+            .with_alignment_x(Alignment::Center)
+            .with_alignment_y(Alignment::Start)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 250.0 - 25.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 250.0 - 50.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 250.0 - 75.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 250.0 - 25.0);
+    assert_eq!(elements[3].pos[0], 250.0 - 50.0);
+    assert_eq!(elements[4].pos[0], 250.0 - 75.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 150.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 200.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+    assert_eq!(elements[3].pos[1], 150.0);
+    assert_eq!(elements[4].pos[1], 200.0);
 }
 
 #[test]
@@ -1499,40 +1634,44 @@ fn alignment_x_end_left_to_right() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_alignment_x(Alignment::End)
-        .with_alignment_y(Alignment::Start)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_alignment_x(Alignment::End)
+            .with_alignment_y(Alignment::Start)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 200.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 250.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 350.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 200.0);
+    assert_eq!(elements[3].pos[0], 250.0);
+    assert_eq!(elements[4].pos[0], 350.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+    assert_eq!(elements[3].pos[1], 0.0);
+    assert_eq!(elements[4].pos[1], 0.0);
 }
 
 #[test]
@@ -1540,40 +1679,44 @@ fn alignment_x_end_top_to_bottom() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(TopToBottom)
-        .with_alignment_x(Alignment::End)
-        .with_alignment_y(Alignment::Start)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(TopToBottom)
+            .with_alignment_x(Alignment::End)
+            .with_alignment_y(Alignment::Start)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 500.0 - 50.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 500.0 - 100.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 500.0 - 150.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 500.0 - 50.0);
+    assert_eq!(elements[3].pos[0], 500.0 - 100.0);
+    assert_eq!(elements[4].pos[0], 500.0 - 150.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 150.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 200.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+    assert_eq!(elements[3].pos[1], 150.0);
+    assert_eq!(elements[4].pos[1], 200.0);
 }
 
 #[test]
@@ -1581,40 +1724,44 @@ fn alignment_y_start_top_to_bottom() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(TopToBottom)
-        .with_alignment_x(Alignment::Start)
-        .with_alignment_y(Alignment::Start)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(TopToBottom)
+            .with_alignment_x(Alignment::Start)
+            .with_alignment_y(Alignment::Start)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[3].pos[0], 0.0);
+    assert_eq!(elements[4].pos[0], 0.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 150.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 200.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+    assert_eq!(elements[3].pos[1], 150.0);
+    assert_eq!(elements[4].pos[1], 200.0);
 }
 
 #[test]
@@ -1622,40 +1769,44 @@ fn alignment_y_start_left_to_right() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_alignment_x(Alignment::Start)
-        .with_alignment_y(Alignment::Start)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_alignment_x(Alignment::Start)
+            .with_alignment_y(Alignment::Start)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 50.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 150.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[3].pos[0], 50.0);
+    assert_eq!(elements[4].pos[0], 150.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+    assert_eq!(elements[3].pos[1], 0.0);
+    assert_eq!(elements[4].pos[1], 0.0);
 }
 
 #[test]
@@ -1663,40 +1814,44 @@ fn alignment_y_center_top_to_bottom() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(TopToBottom)
-        .with_alignment_x(Alignment::Start)
-        .with_alignment_y(Alignment::Center)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(TopToBottom)
+            .with_alignment_x(Alignment::Start)
+            .with_alignment_y(Alignment::Center)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[3].pos[0], 0.0);
+    assert_eq!(elements[4].pos[0], 0.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 200.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 350.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 400.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 200.0);
+    assert_eq!(elements[3].pos[1], 350.0);
+    assert_eq!(elements[4].pos[1], 400.0);
 }
 
 #[test]
@@ -1704,40 +1859,44 @@ fn alignment_y_center_left_to_right() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_alignment_x(Alignment::Start)
-        .with_alignment_y(Alignment::Center)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_alignment_x(Alignment::Start)
+            .with_alignment_y(Alignment::Center)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 50.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 150.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[3].pos[0], 50.0);
+    assert_eq!(elements[4].pos[0], 150.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 350.0 - 75.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 350.0 - 25.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 350.0 - 50.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 350.0 - 75.0);
+    assert_eq!(elements[3].pos[1], 350.0 - 25.0);
+    assert_eq!(elements[4].pos[1], 350.0 - 50.0);
 }
 
 #[test]
@@ -1745,40 +1904,44 @@ fn alignment_y_end_top_to_bottom() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(TopToBottom)
-        .with_alignment_x(Alignment::Start)
-        .with_alignment_y(Alignment::End)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(TopToBottom)
+            .with_alignment_x(Alignment::Start)
+            .with_alignment_y(Alignment::End)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[3].pos[0], 0.0);
+    assert_eq!(elements[4].pos[0], 0.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 400.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 550.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 600.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 400.0);
+    assert_eq!(elements[3].pos[1], 550.0);
+    assert_eq!(elements[4].pos[1], 600.0);
 }
 
 #[test]
@@ -1786,40 +1949,44 @@ fn alignment_y_end_left_to_right() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_alignment_x(Alignment::Start)
-        .with_alignment_y(Alignment::End)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            let elem2 = UIElement::new()
-                .with_sizing_x(Fixed(50.0))
-                .with_sizing_y(Fixed(150.0))
-                .build(layouter);
-            let elem3 = UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(50.0))
-                .build(layouter);
-            let elem4 = UIElement::new()
-                .with_sizing_x(Fixed(150.0))
-                .with_sizing_y(Fixed(100.0))
-                .build(layouter);
-            (elem2, elem3, elem4)
-        });
-    let (elem2, elem3, elem4) = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_alignment_x(Alignment::Start)
+            .with_alignment_y(Alignment::End)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(50.0))
+                    .with_sizing_y(Fixed(150.0))
+                    .build(layouter);
+                // 3
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(50.0))
+                    .build(layouter);
+                // 4
+                UIElement::new()
+                    .with_sizing_x(Fixed(150.0))
+                    .with_sizing_y(Fixed(100.0))
+                    .build(layouter);
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[0], 0.0);
-    assert_eq!(layouter.get_element(elem3).pos[0], 50.0);
-    assert_eq!(layouter.get_element(elem4).pos[0], 150.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[3].pos[0], 50.0);
+    assert_eq!(elements[4].pos[0], 150.0);
 
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 700.0 - 150.0);
-    assert_eq!(layouter.get_element(elem3).pos[1], 700.0 - 50.0);
-    assert_eq!(layouter.get_element(elem4).pos[1], 700.0 - 100.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+    assert_eq!(elements[2].pos[1], 700.0 - 150.0);
+    assert_eq!(elements[3].pos[1], 700.0 - 50.0);
+    assert_eq!(elements[4].pos[1], 700.0 - 100.0);
 }
 
 #[test]
@@ -1827,27 +1994,30 @@ fn alignment_center_left_to_right() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(LeftToRight)
-        .with_alignment_x(Alignment::Center)
-        .with_alignment_y(Alignment::Center)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(200.0))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(LeftToRight)
+            .with_alignment_x(Alignment::Center)
+            .with_alignment_y(Alignment::Center)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(200.0))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem2).pos[0], 250.0 - 50.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 350.0 - 100.0);
+    assert_eq!(elements[2].pos[0], 250.0 - 50.0);
+    assert_eq!(elements[2].pos[1], 350.0 - 100.0);
 }
 
 #[test]
@@ -1855,27 +2025,30 @@ fn alignment_center_top_to_bottom() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_layout_direction(TopToBottom)
-        .with_alignment_x(Alignment::Center)
-        .with_alignment_y(Alignment::Center)
-        .with_sizing_x(Fixed(500.0))
-        .with_sizing_y(Fixed(700.0))
-        .build_with_children(&mut layouter, |layouter| {
-            UIElement::new()
-                .with_sizing_x(Fixed(100.0))
-                .with_sizing_y(Fixed(200.0))
-                .build(layouter)
-        });
-    let elem2 = &elem1.result;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_layout_direction(TopToBottom)
+            .with_alignment_x(Alignment::Center)
+            .with_alignment_y(Alignment::Center)
+            .with_sizing_x(Fixed(500.0))
+            .with_sizing_y(Fixed(700.0))
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Fixed(100.0))
+                    .with_sizing_y(Fixed(200.0))
+                    .build(layouter)
+            });
+    });
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    let elements = layouter.elements();
 
-    assert_eq!(layouter.get_element(&elem1).pos[0], 0.0);
-    assert_eq!(layouter.get_element(&elem1).pos[1], 0.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem2).pos[0], 250.0 - 50.0);
-    assert_eq!(layouter.get_element(elem2).pos[1], 350.0 - 100.0);
+    assert_eq!(elements[2].pos[0], 250.0 - 50.0);
+    assert_eq!(elements[2].pos[1], 350.0 - 100.0);
 }
 
 //
@@ -1887,123 +2060,109 @@ fn navbar_sidebar_statusbar() {
     let mut layouter = UILayouter::new();
     let mut measurer = TestTextMeasurer::new();
 
-    let elem1 = UIElement::new()
-        .with_sizing_x(Sizing::Grow)
-        .with_sizing_y(Sizing::Grow)
-        .with_layout_direction(LayoutDirection::TopToBottom)
-        .build_with_children(&mut layouter, |layouter| {
-            let elem1_1_result = UIElement::new()
-                .with_sizing_x(Sizing::Grow)
-                .with_sizing_y(Sizing::Fit)
-                .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                .build_with_children(layouter, |layouter| {
-                    let elem1_1_1 = UIElement::new()
-                        .with_sizing_x(Sizing::Fixed(100.0))
-                        .with_sizing_y(Sizing::Fixed(100.0))
-                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .build(layouter);
-                    let elem1_1_2 = UIElement::new().with_sizing_x(Sizing::Grow).build(layouter);
-                    let elem1_1_3 = UIElement::new()
-                        .with_sizing_x(Sizing::Fixed(100.0))
-                        .with_sizing_y(Sizing::Fixed(100.0))
-                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .build(layouter);
-                    let elem1_1_4 = UIElement::new()
-                        .with_sizing_x(Sizing::Fixed(100.0))
-                        .with_sizing_y(Sizing::Fixed(100.0))
-                        .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
-                        .build(layouter);
-                    (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4)
-                });
-            let (elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4) = elem1_1_result.result;
-            let elem1_1 = elem1_1_result.index;
+    layouter.start_frame(1000.0, 1000.0, &mut measurer, |layouter| {
+        // 1
+        UIElement::new()
+            .with_sizing_x(Sizing::Grow)
+            .with_sizing_y(Sizing::Grow)
+            .with_layout_direction(LayoutDirection::TopToBottom)
+            .build_with_children(layouter, |layouter| {
+                // 2
+                UIElement::new()
+                    .with_sizing_x(Sizing::Grow)
+                    .with_sizing_y(Sizing::Fit)
+                    .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                    .build_with_children(layouter, |layouter| {
+                        // 3
+                        UIElement::new()
+                            .with_sizing_x(Sizing::Fixed(100.0))
+                            .with_sizing_y(Sizing::Fixed(100.0))
+                            .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                            .build(layouter);
+                        // 4
 
-            let elem1_2_result = UIElement::new()
-                .with_sizing_x(Sizing::Grow) // TODO: this adds somehow
-                .with_sizing_y(Sizing::Grow)
-                .with_background_color(vec4(0.1, 0.1, 0.1, 1.0))
-                .build_with_children(layouter, |layouter| {
-                    let elem1_2_1 = UIElement::new()
-                        .with_sizing_x(Sizing::Percent(0.2))
-                        .with_sizing_y(Sizing::Grow)
-                        .with_background_color(vec4(0.6, 0.6, 0.6, 1.0))
-                        .build(layouter);
-                    let elem1_2_2 = UIElement::new()
-                        .with_sizing_x(Sizing::Grow)
-                        .with_sizing_y(Sizing::Grow)
-                        .build(layouter);
-                    (elem1_2_1, elem1_2_2)
-                });
-            let (elem1_2_1, elem1_2_2) = elem1_2_result.result;
-            let elem1_2 = elem1_2_result.index;
+                        UIElement::new().with_sizing_x(Sizing::Grow).build(layouter);
+                        // 5
+                        UIElement::new()
+                            .with_sizing_x(Sizing::Fixed(100.0))
+                            .with_sizing_y(Sizing::Fixed(100.0))
+                            .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                            .build(layouter);
+                        // 6
+                        UIElement::new()
+                            .with_sizing_x(Sizing::Fixed(100.0))
+                            .with_sizing_y(Sizing::Fixed(100.0))
+                            .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                            .build(layouter);
+                    });
 
-            let elem1_3_result = UIElement::new()
-                .with_sizing_x(Sizing::Grow)
-                .with_sizing_y(Sizing::Fit)
-                .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                .build_with_children(layouter, |layouter| {
-                    let elem1_3_1 = UIElement::new()
-                        .with_sizing_x(Sizing::Fixed(100.0))
-                        .with_sizing_y(Sizing::Fixed(100.0))
-                        .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                        .build(layouter);
-                    //
-                    elem1_3_1
-                });
-            let elem1_3_1 = elem1_3_result.result.index;
-            let elem1_3 = elem1_3_result.index;
+                // 7
+                UIElement::new()
+                    .with_sizing_x(Sizing::Grow) // TODO: this adds somehow
+                    .with_sizing_y(Sizing::Grow)
+                    .with_background_color(vec4(0.1, 0.1, 0.1, 1.0))
+                    .build_with_children(layouter, |layouter| {
+                        // 8
+                        UIElement::new()
+                            .with_sizing_x(Sizing::Percent(0.2))
+                            .with_sizing_y(Sizing::Grow)
+                            .with_background_color(vec4(0.6, 0.6, 0.6, 1.0))
+                            .build(layouter);
+                        // 9
+                        UIElement::new()
+                            .with_sizing_x(Sizing::Grow)
+                            .with_sizing_y(Sizing::Grow)
+                            .build(layouter);
+                    });
 
-            (
-                elem1_1, elem1_1_1, elem1_1_2, elem1_1_3, elem1_1_4, elem1_2, elem1_2_1, elem1_2_2,
-                elem1_3, elem1_3_1,
-            )
-        });
+                // 10
+                UIElement::new()
+                    .with_sizing_x(Sizing::Grow)
+                    .with_sizing_y(Sizing::Fit)
+                    .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                    .build_with_children(layouter, |layouter| {
+                        // 11
+                        UIElement::new()
+                            .with_sizing_x(Sizing::Fixed(100.0))
+                            .with_sizing_y(Sizing::Fixed(100.0))
+                            .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                            .build(layouter);
+                    });
+            });
+    });
 
-    let (
-        elem1_1,
-        elem1_1_1,
-        elem1_1_2,
-        elem1_1_3,
-        elem1_1_4,
-        elem1_2,
-        elem1_2_1,
-        elem1_2_2,
-        elem1_3,
-        elem1_3_1,
-    ) = &elem1.result;
+    let elements = layouter.elements();
 
-    layouter.layout_elements(&mut measurer, 1000.0, 1000.0);
+    assert_eq!(elements[1].size[0], 1000.0);
+    assert_eq!(elements[1].size[1], 1000.0);
 
-    assert_eq!(layouter.get_element(&elem1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(&elem1).size[1], 1000.0);
+    assert_eq!(elements[2].size[0], 1000.0);
+    assert_eq!(elements[2].size[1], 100.0);
 
-    assert_eq!(layouter.get_element(elem1_1).size[0], 1000.0);
-    assert_eq!(layouter.get_element(elem1_1).size[1], 100.0);
+    assert_eq!(elements[7].size[0], 1000.0);
+    assert_eq!(elements[7].size[1], 800.0);
 
-    assert_eq!(layouter.get_element(elem1_2).size[0], 1000.0);
-    assert_eq!(layouter.get_element(elem1_2).size[1], 800.0);
+    assert_eq!(elements[10].size[0], 1000.0);
+    assert_eq!(elements[10].size[1], 100.0);
 
-    assert_eq!(layouter.get_element(elem1_3).size[0], 1000.0);
-    assert_eq!(layouter.get_element(elem1_3).size[1], 100.0);
+    assert_eq!(elements[3].size[0], 100.0);
+    assert_eq!(elements[3].size[1], 100.0);
 
-    assert_eq!(layouter.get_element(elem1_1_1).size[0], 100.0);
-    assert_eq!(layouter.get_element(elem1_1_1).size[1], 100.0);
+    assert_eq!(elements[4].size[0], 700.0);
+    assert_eq!(elements[4].size[1], 0.0);
 
-    assert_eq!(layouter.get_element(elem1_1_2).size[0], 700.0);
-    assert_eq!(layouter.get_element(elem1_1_2).size[1], 0.0);
+    assert_eq!(elements[5].size[0], 100.0);
+    assert_eq!(elements[5].size[1], 100.0);
 
-    assert_eq!(layouter.get_element(elem1_1_3).size[0], 100.0);
-    assert_eq!(layouter.get_element(elem1_1_3).size[1], 100.0);
+    assert_eq!(elements[6].size[0], 100.0);
+    assert_eq!(elements[6].size[1], 100.0);
 
-    assert_eq!(layouter.get_element(elem1_1_4).size[0], 100.0);
-    assert_eq!(layouter.get_element(elem1_1_4).size[1], 100.0);
+    assert_eq!(elements[8].size[0], 200.0);
+    assert_eq!(elements[8].size[1], 800.0);
 
-    assert_eq!(layouter.get_element(elem1_2_1).size[0], 200.0);
-    assert_eq!(layouter.get_element(elem1_2_1).size[1], 800.0);
+    assert_eq!(elements[9].size[0], 800.0);
+    assert_eq!(elements[9].size[1], 800.0);
 
-    assert_eq!(layouter.get_element(elem1_2_2).size[0], 800.0);
-    assert_eq!(layouter.get_element(elem1_2_2).size[1], 800.0);
-
-    assert_eq!(layouter.get_element(elem1_3_1).size[0], 100.0);
-    assert_eq!(layouter.get_element(elem1_3_1).size[1], 100.0);
+    assert_eq!(elements[11].size[0], 100.0);
+    assert_eq!(elements[11].size[1], 100.0);
 }

@@ -82,13 +82,25 @@ impl Callbacks for App {
         cache: &mut asset::AssetCache,
         screen_view: &wgpu::TextureView,
     ) -> CallbackResult {
+        let screen_size = render::surface_size(ctx);
+
+        let mut text_measurer = FontTextMeasurer {
+            fonts: &self.fonts,
+            cache,
+        };
+
+        self.layouter.start_frame(
+            screen_size.width as f32,
+            screen_size.height as f32,
+            &mut text_measurer,
+            |layouter| {
         UIElement::new()
             .with_sizing_x(Sizing::Fixed(1200.0))
             .with_sizing_y(Sizing::Fit)
             .with_background_color(GREY)
             .with_padding(Padding::all(10.0))
             .with_child_gap(10.0)
-            .build_with_children(&mut self.layouter, |layouter| {
+            .build_with_children(layouter, |layouter| {
                 UIElement::new()
                     .with_text(
                         "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
@@ -110,6 +122,9 @@ impl Callbacks for App {
                     .with_id("hello")
                     .build(layouter);
             });
+
+            },
+        );
 
         // UIElement::new()
         //     .sizing_x(Sizing::Grow)
@@ -174,14 +189,6 @@ impl Callbacks for App {
         //             });
         //     });
 
-        let mut text_measurer = FontTextMeasurer {
-            fonts: &self.fonts,
-            cache,
-        };
-
-        self.layouter
-            .layout_elements_fullscreen(ctx, &mut text_measurer);
-
         self.renderer.render(
             ctx,
             cache,
@@ -189,8 +196,6 @@ impl Callbacks for App {
             render::surface_format(ctx),
             self.layouter.elements(),
         );
-
-        self.layouter.reset();
 
         CallbackResult::Continue
     }
