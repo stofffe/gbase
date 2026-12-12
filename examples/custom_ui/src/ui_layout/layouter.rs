@@ -83,7 +83,14 @@ impl UILayouter {
         element: UIElement,
         children: F,
     ) -> UIElementBuildResult<R> {
+        //
+        // Interaction using last frames elements
+        //
+        let interaction = Interaction { pressed: false };
+
+        //
         // Open element
+        //
 
         let mut element = element;
 
@@ -94,28 +101,31 @@ impl UILayouter {
             .expect("element stack should not be empty when opening an element");
         element.parent = parent_index;
 
-        // add element to global state
-        self.elems.push(element);
-
-        // add element to parents child list
-        let element_index = self.elems.len() - 1;
+        // add elem to parents child list
+        let element_index = self.elems.len();
         self.elems[parent_index].children.push(element_index);
 
+        // add elem to state
+        self.elems.push(element);
         self.element_stack.push(element_index);
 
+        //
         // Handle children
+        //
 
-        let children = children(self);
+        let result = children(self);
 
+        //
         // Close element
+        //
 
         self.element_stack
             .pop()
             .expect("element stack should never be empty when closing an element");
 
         UIElementBuildResult {
-            result: children,
-            interaction: Interaction::default(),
+            result,
+            interaction,
         }
     }
 

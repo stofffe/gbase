@@ -151,12 +151,6 @@ pub struct Interaction {
     pressed: bool,
 }
 
-impl Default for Interaction {
-    fn default() -> Self {
-        Self { pressed: false }
-    }
-}
-
 #[derive(Clone)]
 pub struct UIElementBuildResult<R> {
     interaction: Interaction,
