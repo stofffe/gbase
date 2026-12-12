@@ -2,10 +2,11 @@ use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
         Alignment, Axis, ContentType, Interaction, LayoutDirection, Sizing, TextInfo, UIElement,
-        UIElementBuildResult, UIElementIndex, ROOT_ELEMENT,
+        UIElementBuildResult, ROOT_ELEMENT,
     },
 };
 
+#[derive(Debug, Clone)]
 pub struct UIInput {
     mouse_pos: [f32; 2],
     mouse_left_pressed: bool,
@@ -102,8 +103,6 @@ impl UILayouter {
 
         self.element_stack.push(element_index);
 
-        let element_index = UIElementIndex(element_index);
-
         // Handle children
 
         let children = children(self);
@@ -115,7 +114,6 @@ impl UILayouter {
             .expect("element stack should never be empty when closing an element");
 
         UIElementBuildResult {
-            index: element_index,
             result: children,
             interaction: Interaction::default(),
         }

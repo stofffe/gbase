@@ -146,15 +146,6 @@ impl<T: Into<String>> From<T> for UIElementId {
     }
 }
 
-#[derive(Clone, Copy)]
-pub struct UIElementIndex(usize);
-
-impl From<&UIElementIndex> for UIElementIndex {
-    fn from(val: &UIElementIndex) -> Self {
-        *val
-    }
-}
-
 #[derive(Clone)]
 pub struct Interaction {
     pressed: bool,
@@ -168,21 +159,8 @@ impl Default for Interaction {
 
 #[derive(Clone)]
 pub struct UIElementBuildResult<R> {
-    index: UIElementIndex,
     interaction: Interaction,
     result: R,
-}
-
-impl<R> From<UIElementBuildResult<R>> for UIElementIndex {
-    fn from(val: UIElementBuildResult<R>) -> Self {
-        val.index
-    }
-}
-
-impl<R> From<&UIElementBuildResult<R>> for UIElementIndex {
-    fn from(val: &UIElementBuildResult<R>) -> Self {
-        val.index
-    }
 }
 
 #[derive(Clone, Copy)]
