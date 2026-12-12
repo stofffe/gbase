@@ -14,7 +14,7 @@ use gbase::{
     glam::{vec4, Vec4},
     input::{self, MouseButton},
     render::{self, SamplerBuilder},
-    wgpu, CallbackResult, Callbacks, Context,
+    tracing, wgpu, CallbackResult, Callbacks, Context,
 };
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
@@ -119,11 +119,14 @@ impl Callbacks for App {
                     .with_padding(Padding::all(20.0))
                     .with_background_color(BLUE)
                     .build(layouter);
-                UIElement::new()
+                if UIElement::new()
                     .with_sizing_x(Sizing::Fixed(400.0))
                     .with_sizing_y(Sizing::Grow)
                     .with_background_color(GREEN)
-                    .build(layouter);
+                    .with_id("GREEN")
+                    .build(layouter).interaction.hovered {
+                        tracing::info!("GREEN HOVERED");
+                    };
                 UIElement::new()
                     .with_text("ab cd 123")
                     .with_font_size(128)

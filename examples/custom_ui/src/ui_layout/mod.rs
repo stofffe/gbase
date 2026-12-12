@@ -4,7 +4,7 @@ pub mod layouter;
 #[cfg(test)]
 mod test;
 
-use std::f32;
+use std::{f32, fmt::Display};
 
 use crate::ui_layout::layouter::UILayouter;
 use gbase::glam::{vec4, Vec4};
@@ -131,12 +131,22 @@ impl UIElement {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UIElementId(String);
+
+impl Display for UIElementId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
 
 impl UIElementId {
     pub fn new(id: impl Into<String>) -> Self {
         Self(id.into())
+    }
+
+    pub fn none() -> Self {
+        Self(DEFAULT_INTERACTION_ID.into())
     }
 }
 
@@ -148,13 +158,14 @@ impl<T: Into<String>> From<T> for UIElementId {
 
 #[derive(Clone)]
 pub struct Interaction {
-    pressed: bool,
+    pub pressed: bool,
+    pub hovered: bool,
 }
 
 #[derive(Clone)]
 pub struct UIElementBuildResult<R> {
-    interaction: Interaction,
-    result: R,
+    pub interaction: Interaction,
+    pub result: R,
 }
 
 #[derive(Clone, Copy)]

@@ -1,8 +1,10 @@
+use gbase::tracing;
+
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
         Alignment, Axis, ContentType, Interaction, LayoutDirection, Sizing, TextInfo, UIElement,
-        UIElementBuildResult, ROOT_ELEMENT,
+        UIElementBuildResult, UIElementId, DEFAULT_INTERACTION_ID, ROOT_ELEMENT,
     },
 };
 
@@ -28,10 +30,15 @@ impl UIInput {
 }
 
 pub struct UILayouter {
+    // layout
     elems: Vec<UIElement>,
     element_stack: Vec<usize>,
-    input: UIInput,
+
+    // input/interaction
     last_elems: Vec<UIElement>,
+    input: UIInput,
+    hot_elem: UIElementId,
+    active_elem: UIElementId,
 }
 
 impl UILayouter {
@@ -45,6 +52,8 @@ impl UILayouter {
                 mouse_left_pressed: false,
                 mouse_left_released: false,
             },
+            hot_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
+            active_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
         }
     }
 
@@ -59,6 +68,38 @@ impl UILayouter {
         // setup input
         self.last_elems = self.elems.clone();
         self.input = input;
+
+        // iterate reverse bfs to find hot element
+        // assumes that later drawn elements are above
+        for elem in (1..self.last_elems.len()).rev() {
+            // how to handle getting this info in add element?
+            // already laid out since its from last frame
+            let element = &self.last_elems[elem];
+
+            let mouse_x = self.input.mouse_pos[0];
+            let mouse_y = self.input.mouse_pos[1];
+
+            let elem_left = element.pos[0];
+            let elem_right = element.pos[0] + element.size[0];
+            let elem_top = element.pos[1];
+            let elem_bottom = element.pos[1] + element.size[1];
+
+            let mouse_inside = mouse_x >= elem_left
+                && mouse_x <= elem_right
+                && mouse_y >= elem_top
+                && mouse_y <= elem_bottom;
+
+            if mouse_inside {
+                self.hot_elem = element.id.clone();
+
+                // debug
+                // if element.id != UIElementId::none() {
+                //     tracing::info!("HOT: {}", element.id);
+                // }
+
+                break;
+            }
+        }
 
         // reset state
         let mut root_elem = UIElement::new();
@@ -86,7 +127,9 @@ impl UILayouter {
         //
         // Interaction using last frames elements
         //
-        let interaction = Interaction { pressed: false };
+        let pressed = false;
+        let hovered = element.id == self.hot_elem;
+        let interaction = Interaction { pressed, hovered };
 
         //
         // Open element
