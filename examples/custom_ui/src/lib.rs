@@ -3,12 +3,16 @@ mod ui_layout;
 mod ui_renderer;
 use crate::{
     ui_font::{FontTextMeasurer, UIFonts},
-    ui_layout::{layouter::UILayouter, Padding, Sizing, UIElement},
+    ui_layout::{
+        layouter::{UIInput, UILayouter},
+        Padding, Sizing, UIElement,
+    },
     ui_renderer::UIRenderer,
 };
 use gbase::{
     asset::{self, AssetCache},
     glam::{vec4, Vec4},
+    input::{self, MouseButton},
     render::{self, SamplerBuilder},
     wgpu, CallbackResult, Callbacks, Context,
 };
@@ -89,9 +93,15 @@ impl Callbacks for App {
             cache,
         };
 
+        let mouse_pos = input::mouse_pos(ctx).to_array();
+        let mouse_pressed = input::mouse_button_just_pressed(ctx, MouseButton::Left);
+        let mouse_released = input::mouse_button_released(ctx, MouseButton::Left);
+        let input = UIInput::new(mouse_pos, mouse_pressed, mouse_released);
+
         self.layouter.start_frame(
             screen_size.width as f32,
             screen_size.height as f32,
+            input,
             &mut text_measurer,
             |layouter| {
         UIElement::new()

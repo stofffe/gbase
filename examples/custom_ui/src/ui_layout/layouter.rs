@@ -6,10 +6,30 @@ use crate::{
     },
 };
 
+pub struct UIInput {
+    mouse_pos: [f32; 2],
+    mouse_left_pressed: bool,
+    mouse_left_released: bool,
+}
+
+impl UIInput {
+    pub const fn new(
+        mouse_pos: [f32; 2],
+        mouse_left_pressed: bool,
+        mouse_left_released: bool,
+    ) -> Self {
+        Self {
+            mouse_pos,
+            mouse_left_pressed,
+            mouse_left_released,
+        }
+    }
+}
+
 pub struct UILayouter {
     elems: Vec<UIElement>,
     element_stack: Vec<usize>,
-
+    input: UIInput,
     last_elems: Vec<UIElement>,
 }
 
@@ -19,6 +39,11 @@ impl UILayouter {
             elems: Vec::new(),
             element_stack: Vec::new(),
             last_elems: Vec::new(),
+            input: UIInput {
+                mouse_pos: [0.0, 0.0],
+                mouse_left_pressed: false,
+                mouse_left_released: false,
+            },
         }
     }
 
@@ -26,11 +51,13 @@ impl UILayouter {
         &mut self,
         width: f32,
         height: f32,
+        input: UIInput,
         text_measurer: &mut impl TextMeasurer,
         draw: impl FnOnce(&mut UILayouter),
     ) {
         // setup input
         self.last_elems = self.elems.clone();
+        self.input = input;
 
         // reset state
         let mut root_elem = UIElement::new();
