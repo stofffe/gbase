@@ -1,7 +1,9 @@
 [] ui 2
+    [] many element in root doesnt work, slider + text
     [] interaction
-        [] button
+        [x] button
         [] slider
+            [] add ability to ignore elements
         [] text box
     [] margin?
     [] add min_content version of Fit?

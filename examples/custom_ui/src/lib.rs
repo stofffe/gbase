@@ -5,7 +5,10 @@ use crate::{
     ui_font::{FontTextMeasurer, UIFonts},
     ui_layout::{
         layouter::{UIInput, UILayouter},
-        Padding, Sizing, UIElement,
+        LayoutDirection::LeftToRight,
+        Padding,
+        Sizing::{self, Fit, Fixed, Grow, Percent},
+        UIElement,
     },
     ui_renderer::UIRenderer,
 };
@@ -33,6 +36,8 @@ struct App {
     renderer: UIRenderer,
     layouter: UILayouter,
     fonts: UIFonts,
+
+    slider_value: f32,
 }
 
 impl Callbacks for App {
@@ -52,6 +57,8 @@ impl Callbacks for App {
             renderer,
             layouter,
             fonts,
+
+            slider_value: 0.0,
         }
     }
 
@@ -105,45 +112,94 @@ impl Callbacks for App {
             &mut text_measurer,
             |layouter| {
                 UIElement::new()
-                    .with_sizing_x(Sizing::Fixed(1200.0))
-                    .with_sizing_y(Sizing::Fit)
-                    .with_background_color(GREY)
-                    .with_padding(Padding::all(10.0))
+                    .with_sizing_x(Grow)
+                    .with_sizing_y(Grow)
+                    .with_layout_direction(LeftToRight)
                     .with_child_gap(10.0)
-                    .build_with_children(layouter, |layouter, _interaction| {
-                        let inter = UIElement::new()
-                            .with_text(
-                                "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
-                            )
-                            .with_font_size(64)
-                            .with_padding(Padding::all(20.0))
-                            .with_background_color(BLUE)
+                    .build_with_children(layouter, |layouter, _| {
+                        UIElement::new()
+                            .with_sizing_x(Fixed(200.0))
+                            .with_sizing_y(Fixed(50.0))
                             .with_id("slider")
-                            .build(layouter).interaction;
-                        if inter.active {
-                            tracing::info!("RELATIVE {:?}", inter.mouse_pos_relative);
-                            tracing::info!("NORMALIZED {:?}", inter.mouse_pos_relative_normalized);
-                        }
-                        if UIElement::new()
-                            .with_sizing_x(Sizing::Fixed(400.0))
-                            .with_sizing_y(Sizing::Grow)
-                            .with_background_color(GREEN)
-                            .with_id("GREEN")
-                            .build(layouter).interaction.hovered {
-                                tracing::info!("GREEN HOVERED");
-                            };
-                        if UIElement::new()
-                            .with_text("ab cd 123")
-                            .with_font_size(128)
-                            .with_padding(Padding::all(40.0))
-                            .with_background_color(BLUE)
-                            .with_id("hello")
-                            .build(layouter).interaction.pressed {
-                                tracing::info!("ABC PRESSED");
-                        }
+                            .with_background_color(GREY)
+                            .build_with_children(layouter, |layouter, interaction| {
+                                if interaction.active {
+                                    tracing::info!(
+                                        "{:?}",
+                                        interaction.mouse_pos_relative_normalized
+                                    );
+                                    self.slider_value =
+                                        interaction.mouse_pos_relative_normalized[0];
+                                }
+
+                                let offset = self.slider_value * 200.0 - 20.0 / 2.0;
+                                UIElement::new()
+                                    .with_sizing_x(Fixed(offset))
+                                    .build(layouter);
+                                // TODO: ignore this during hit testing
+                                UIElement::new()
+                                    .with_sizing_y(Grow)
+                                    .with_sizing_x(Fixed(20.0))
+                                    .with_background_color(BLUE)
+                                    .build(layouter);
+                            });
+                        UIElement::new()
+                            .with_sizing_x(Fixed(500.0))
+                            .with_sizing_y(Fit)
+                            .with_text(self.slider_value.to_string())
+                            .with_text_color(WHITE)
+                            .with_font_size(48)
+                            .build(layouter);
                     });
             },
         );
+
+        // self.layouter.start_frame(
+        //     screen_size.width as f32,
+        //     screen_size.height as f32,
+        //     input,
+        //     &mut text_measurer,
+        //     |layouter| {
+        //         UIElement::new()
+        //             .with_sizing_x(Sizing::Fixed(1200.0))
+        //             .with_sizing_y(Sizing::Fit)
+        //             .with_background_color(GREY)
+        //             .with_padding(Padding::all(10.0))
+        //             .with_child_gap(10.0)
+        //             .build_with_children(layouter, |layouter, _interaction| {
+        //                 let inter = UIElement::new()
+        //                     .with_text(
+        //                         "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
+        //                     )
+        //                     .with_font_size(64)
+        //                     .with_padding(Padding::all(20.0))
+        //                     .with_background_color(BLUE)
+        //                     .with_id("slider")
+        //                     .build(layouter).interaction;
+        //                 if inter.active {
+        //                     tracing::info!("RELATIVE {:?}", inter.mouse_pos_relative);
+        //                     tracing::info!("NORMALIZED {:?}", inter.mouse_pos_relative_normalized);
+        //                 }
+        //                 if UIElement::new()
+        //                     .with_sizing_x(Sizing::Fixed(400.0))
+        //                     .with_sizing_y(Sizing::Grow)
+        //                     .with_background_color(GREEN)
+        //                     .with_id("GREEN")
+        //                     .build(layouter).interaction.hovered {
+        //                         tracing::info!("GREEN HOVERED");
+        //                     };
+        //                 if UIElement::new()
+        //                     .with_text("ab cd 123")
+        //                     .with_font_size(128)
+        //                     .with_padding(Padding::all(40.0))
+        //                     .with_background_color(BLUE)
+        //                     .with_id("hello")
+        //                     .build(layouter).interaction.pressed {
+        //                         tracing::info!("ABC PRESSED");
+        //                 }
+        //             });
+        //     },
+        // );
 
         // UIElement::new()
         //     .sizing_x(Sizing::Grow)
