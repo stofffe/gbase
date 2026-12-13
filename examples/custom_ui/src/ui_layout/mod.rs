@@ -160,6 +160,7 @@ impl<T: Into<String>> From<T> for UIElementId {
 pub struct Interaction {
     pub pressed: bool,
     pub hovered: bool,
+    pub active: bool,
 }
 
 #[derive(Clone)]

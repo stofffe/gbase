@@ -104,38 +104,39 @@ impl Callbacks for App {
             input,
             &mut text_measurer,
             |layouter| {
-        UIElement::new()
-            .with_sizing_x(Sizing::Fixed(1200.0))
-            .with_sizing_y(Sizing::Fit)
-            .with_background_color(GREY)
-            .with_padding(Padding::all(10.0))
-            .with_child_gap(10.0)
-            .build_with_children(layouter, |layouter| {
                 UIElement::new()
-                    .with_text(
-                        "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
-                    )
-                    .with_font_size(64)
-                    .with_padding(Padding::all(20.0))
-                    .with_background_color(BLUE)
-                    .build(layouter);
-                if UIElement::new()
-                    .with_sizing_x(Sizing::Fixed(400.0))
-                    .with_sizing_y(Sizing::Grow)
-                    .with_background_color(GREEN)
-                    .with_id("GREEN")
-                    .build(layouter).interaction.hovered {
-                        tracing::info!("GREEN HOVERED");
-                    };
-                UIElement::new()
-                    .with_text("ab cd 123")
-                    .with_font_size(128)
-                    .with_padding(Padding::all(40.0))
-                    .with_background_color(BLUE)
-                    .with_id("hello")
-                    .build(layouter);
-            });
-
+                    .with_sizing_x(Sizing::Fixed(1200.0))
+                    .with_sizing_y(Sizing::Fit)
+                    .with_background_color(GREY)
+                    .with_padding(Padding::all(10.0))
+                    .with_child_gap(10.0)
+                    .build_with_children(layouter, |layouter| {
+                        UIElement::new()
+                            .with_text(
+                                "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
+                            )
+                            .with_font_size(64)
+                            .with_padding(Padding::all(20.0))
+                            .with_background_color(BLUE)
+                            .build(layouter);
+                        if UIElement::new()
+                            .with_sizing_x(Sizing::Fixed(400.0))
+                            .with_sizing_y(Sizing::Grow)
+                            .with_background_color(GREEN)
+                            .with_id("GREEN")
+                            .build(layouter).interaction.hovered {
+                                tracing::info!("GREEN HOVERED");
+                            };
+                        if UIElement::new()
+                            .with_text("ab cd 123")
+                            .with_font_size(128)
+                            .with_padding(Padding::all(40.0))
+                            .with_background_color(BLUE)
+                            .with_id("hello")
+                            .build(layouter).interaction.pressed {
+                                tracing::info!("ABC PRESSED");
+                        }
+                    });
             },
         );
 

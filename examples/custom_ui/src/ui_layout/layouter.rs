@@ -1,5 +1,3 @@
-use gbase::tracing;
-
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
@@ -10,6 +8,7 @@ use crate::{
 
 #[derive(Debug, Clone)]
 pub struct UIInput {
+    // TODO: handle mouse not on screen
     mouse_pos: [f32; 2],
     mouse_left_pressed: bool,
     mouse_left_released: bool,
@@ -39,6 +38,7 @@ pub struct UILayouter {
     input: UIInput,
     hot_elem: UIElementId,
     active_elem: UIElementId,
+    pressed_elem: UIElementId,
 }
 
 impl UILayouter {
@@ -54,6 +54,7 @@ impl UILayouter {
             },
             hot_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
             active_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
+            pressed_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
         }
     }
 
@@ -67,6 +68,7 @@ impl UILayouter {
     ) {
         // setup input
         self.last_elems = self.elems.clone();
+        self.pressed_elem = UIElementId::new(DEFAULT_INTERACTION_ID);
         self.input = input;
 
         // iterate reverse bfs to find hot element
@@ -92,10 +94,15 @@ impl UILayouter {
             if mouse_inside {
                 self.hot_elem = element.id.clone();
 
-                // debug
-                // if element.id != UIElementId::none() {
-                //     tracing::info!("HOT: {}", element.id);
-                // }
+                // track which element was hovered when the mouse was pressed
+                if self.input.mouse_left_pressed {
+                    self.active_elem = element.id.clone();
+                }
+
+                // only allow presssing active element
+                if self.input.mouse_left_released && element.id == self.active_elem {
+                    self.pressed_elem = element.id.clone();
+                }
 
                 break;
             }
@@ -127,9 +134,11 @@ impl UILayouter {
         //
         // Interaction using last frames elements
         //
-        let pressed = false;
-        let hovered = element.id == self.hot_elem;
-        let interaction = Interaction { pressed, hovered };
+        let interaction = Interaction {
+            hovered: element.id == self.hot_elem,
+            active: element.id == self.active_elem,
+            pressed: element.id == self.pressed_elem,
+        };
 
         //
         // Open element
