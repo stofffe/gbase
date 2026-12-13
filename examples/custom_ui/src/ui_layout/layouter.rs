@@ -92,20 +92,26 @@ impl UILayouter {
                 && mouse_y <= elem_bottom;
 
             if mouse_inside {
+                // set hot
                 self.hot_elem = element.id.clone();
 
-                // track which element was hovered when the mouse was pressed
+                // set active
                 if self.input.mouse_left_pressed {
                     self.active_elem = element.id.clone();
                 }
 
-                // only allow presssing active element
+                // set pressed
                 if self.input.mouse_left_released && element.id == self.active_elem {
                     self.pressed_elem = element.id.clone();
                 }
 
                 break;
             }
+        }
+
+        // clear active if needed
+        if self.input.mouse_left_released {
+            self.active_elem = UIElementId::new(DEFAULT_INTERACTION_ID);
         }
 
         // reset state
@@ -134,10 +140,42 @@ impl UILayouter {
         //
         // Interaction using last frames elements
         //
-        let interaction = Interaction {
-            hovered: element.id == self.hot_elem,
-            active: element.id == self.active_elem,
-            pressed: element.id == self.pressed_elem,
+
+        let last_elem = self
+            .last_elems
+            .iter()
+            .find(|&last_elem| last_elem.id == element.id);
+
+        let interaction = if let Some(last_elem) = last_elem {
+            let mouse_pos_relative = [
+                self.input.mouse_pos[0] - last_elem.pos[0],
+                self.input.mouse_pos[1] - last_elem.pos[1],
+            ];
+
+            let mouse_pos_relative_normalized = [
+                (mouse_pos_relative[0] / last_elem.size[0]).clamp(0.0, 1.0),
+                (mouse_pos_relative[1] / last_elem.size[1]).clamp(0.0, 1.0),
+            ];
+
+            let hovered = last_elem.id == self.hot_elem;
+            let active = last_elem.id == self.active_elem;
+            let pressed = last_elem.id == self.pressed_elem;
+
+            Interaction {
+                hovered,
+                active,
+                pressed,
+                mouse_pos_relative,
+                mouse_pos_relative_normalized,
+            }
+        } else {
+            Interaction {
+                pressed: false,
+                hovered: false,
+                active: false,
+                mouse_pos_relative: [0.0, 0.0],
+                mouse_pos_relative_normalized: [0.0, 0.0],
+            }
         };
 
         //

@@ -161,6 +161,8 @@ pub struct Interaction {
     pub pressed: bool,
     pub hovered: bool,
     pub active: bool,
+    pub mouse_pos_relative: [f32; 2],
+    pub mouse_pos_relative_normalized: [f32; 2],
 }
 
 #[derive(Clone)]

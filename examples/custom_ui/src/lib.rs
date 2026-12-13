@@ -111,14 +111,19 @@ impl Callbacks for App {
                     .with_padding(Padding::all(10.0))
                     .with_child_gap(10.0)
                     .build_with_children(layouter, |layouter| {
-                        UIElement::new()
+                        let inter = UIElement::new()
                             .with_text(
                                 "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
                             )
                             .with_font_size(64)
                             .with_padding(Padding::all(20.0))
                             .with_background_color(BLUE)
-                            .build(layouter);
+                            .with_id("slider")
+                            .build(layouter).interaction;
+                        if inter.active {
+                            tracing::info!("RELATIVE {:?}", inter.mouse_pos_relative);
+                            tracing::info!("NORMALIZED {:?}", inter.mouse_pos_relative_normalized);
+                        }
                         if UIElement::new()
                             .with_sizing_x(Sizing::Fixed(400.0))
                             .with_sizing_y(Sizing::Grow)
