@@ -132,10 +132,10 @@ impl UILayouter {
         &self.elems
     }
 
-    pub fn add_element<F: FnOnce(&mut UILayouter) -> R, R>(
+    pub fn add_element<R>(
         &mut self,
         element: UIElement,
-        children: F,
+        children: impl FnOnce(&mut UILayouter, &Interaction) -> R,
     ) -> UIElementBuildResult<R> {
         //
         // Interaction using last frames elements
@@ -203,7 +203,7 @@ impl UILayouter {
         // Handle children
         //
 
-        let result = children(self);
+        let result = children(self, &interaction);
 
         //
         // Close element

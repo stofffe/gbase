@@ -97,16 +97,16 @@ impl UIElement {
     // Draw
     //
 
-    pub fn build_with_children<F: FnOnce(&mut UILayouter) -> R, R>(
+    pub fn build_with_children<R>(
         self,
         layouter: &mut UILayouter,
-        children: F,
+        children: impl FnOnce(&mut UILayouter, &Interaction) -> R,
     ) -> UIElementBuildResult<R> {
         layouter.add_element(self, children)
     }
 
     pub fn build(self, layouter: &mut UILayouter) -> UIElementBuildResult<()> {
-        layouter.add_element(self, |_| {})
+        layouter.add_element(self, |_, _| {})
     }
 
     //

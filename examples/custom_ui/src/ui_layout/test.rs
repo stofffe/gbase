@@ -170,7 +170,7 @@ fn fixed_in_fixed() {
             UIElement::new()
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(600.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(200.0))
@@ -205,7 +205,7 @@ fn fixed_in_fit() {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(200.0))
@@ -240,7 +240,7 @@ fn fixed_in_percent() {
             UIElement::new()
                 .with_sizing_x(Percent(0.5))
                 .with_sizing_y(Percent(0.6))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(200.0))
@@ -275,7 +275,7 @@ fn fixed_in_grow() {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(200.0))
@@ -330,17 +330,18 @@ fn fixed_in_fit_in_fit() {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
-                    UIElement::new()
-                        .with_sizing_x(Fit)
-                        .build_with_children(layouter, |layouter| {
+                    UIElement::new().with_sizing_x(Fit).build_with_children(
+                        layouter,
+                        |layouter, _interaction| {
                             // 3
                             UIElement::new()
                                 .with_sizing_x(Fixed(100.0))
                                 .with_sizing_y(Fixed(200.0))
                                 .build(layouter)
-                        })
+                        },
+                    )
                 });
         },
     );
@@ -404,7 +405,7 @@ fn fit_in_fixed() {
                 .with_layout_direction(LeftToRight)
                 .with_sizing_x(Fixed(200.0))
                 .with_sizing_y(Fixed(300.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fit)
@@ -440,7 +441,7 @@ fn fit_in_fit() {
                 .with_layout_direction(LeftToRight)
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fit)
@@ -476,7 +477,7 @@ fn fit_in_percent() {
                 .with_layout_direction(LeftToRight)
                 .with_sizing_x(Percent(0.5))
                 .with_sizing_y(Percent(0.6))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fit)
@@ -512,7 +513,7 @@ fn fit_in_grow() {
                 .with_layout_direction(LeftToRight)
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fit)
@@ -577,7 +578,7 @@ fn percent_in_fixed() {
             UIElement::new()
                 .with_sizing_x(Fixed(400.0))
                 .with_sizing_y(Fixed(600.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Percent(0.5))
@@ -612,7 +613,7 @@ fn percent_in_fit() {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Percent(0.5))
@@ -647,7 +648,7 @@ fn percent_in_percent() {
             UIElement::new()
                 .with_sizing_x(Percent(0.5))
                 .with_sizing_y(Percent(0.7))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Percent(0.5))
@@ -681,7 +682,7 @@ fn percent_in_grow() {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     UIElement::new()
                         .with_sizing_x(Percent(0.5))
                         .with_sizing_y(Percent(0.9))
@@ -715,12 +716,12 @@ fn percent_in_grow_in_fixed() {
             UIElement::new()
                 .with_sizing_x(Fixed(1000.0))
                 .with_sizing_y(Fixed(1000.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Grow)
                         .with_sizing_y(Grow)
-                        .build_with_children(layouter, |layouter| {
+                        .build_with_children(layouter, |layouter, _interaction| {
                             // 3
                             UIElement::new()
                                 .with_sizing_x(Percent(0.5))
@@ -789,7 +790,7 @@ fn grow_in_fixed() {
             UIElement::new()
                 .with_sizing_x(Fixed(200.0))
                 .with_sizing_y(Fixed(100.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Grow)
@@ -824,7 +825,7 @@ fn grow_in_fit() {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Grow)
@@ -859,7 +860,7 @@ fn grow_in_percent() {
             UIElement::new()
                 .with_sizing_x(Percent(0.4))
                 .with_sizing_y(Percent(0.2))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Grow)
@@ -894,7 +895,7 @@ fn grow_in_grow() {
             UIElement::new()
                 .with_sizing_x(Grow)
                 .with_sizing_y(Grow)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Grow)
@@ -929,7 +930,7 @@ fn grow_distribution_main_axis() {
             UIElement::new()
                 .with_layout_direction(LeftToRight)
                 .with_sizing_x(Fixed(400.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new().with_sizing_x(Grow).build(layouter);
                     // 3
@@ -960,7 +961,7 @@ fn grow_distribution_cross_axis() {
             UIElement::new()
                 .with_layout_direction(LeftToRight)
                 .with_sizing_y(Fixed(300.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new().with_sizing_y(Grow).build(layouter);
                     // 3
@@ -991,7 +992,7 @@ fn grow_can_shrink() {
             UIElement::new()
                 .with_layout_direction(LeftToRight)
                 .with_sizing_x(Fixed(300.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new().with_sizing_x(Grow).build(layouter);
                     // 3
@@ -1109,7 +1110,7 @@ fn text_distribution() {
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fit)
                 .with_layout_direction(LeftToRight)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fit)
@@ -1167,7 +1168,7 @@ fn text_in_fixed_width() {
                 .with_sizing_x(Fixed(50.0))
                 .with_sizing_y(Fit)
                 .with_layout_direction(LeftToRight)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fit)
@@ -1216,7 +1217,7 @@ fn text_in_fixed_with_many_children() {
                 .with_sizing_x(Fixed(300.0))
                 .with_sizing_y(Fit)
                 .with_layout_direction(LeftToRight)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(100.0))
@@ -1271,7 +1272,7 @@ fn grow_in_fixed_with_padding() {
                 .with_sizing_x(Fixed(200.0))
                 .with_sizing_y(Fixed(100.0))
                 .with_padding(padding)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Grow)
@@ -1319,7 +1320,7 @@ fn percent_in_fixed_with_padding() {
                 .with_sizing_x(Fixed(200.0))
                 .with_sizing_y(Fixed(100.0))
                 .with_padding(padding)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Percent(0.5))
@@ -1418,7 +1419,7 @@ fn text_with_padding_in_fixed_with_padding() {
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fit)
                 .with_padding(fixed_padding)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_text(text)
@@ -1596,7 +1597,7 @@ fn fixed_in_fit_larger_than_max_size() {
                 .with_sizing_y(Fit)
                 .with_max_x(180.0)
                 .with_max_y(220.0)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(300.0))
@@ -1692,7 +1693,7 @@ fn percent_smaller_than_min_size() {
             UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(100.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Percent(0.7))
@@ -1729,7 +1730,7 @@ fn grow_smaller_than_min_size() {
             UIElement::new()
                 .with_sizing_x(Fixed(100.0))
                 .with_sizing_y(Fixed(100.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Grow)
@@ -1773,7 +1774,7 @@ fn alignment_x_start_left_to_right() {
                 .with_alignment_y(Alignment::Start)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -1825,7 +1826,7 @@ fn alignment_x_start_top_to_bottom() {
                 .with_alignment_y(Alignment::Start)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -1877,7 +1878,7 @@ fn alignment_x_center_left_to_right() {
                 .with_alignment_y(Alignment::Start)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -1929,7 +1930,7 @@ fn alignment_x_center_top_to_bottom() {
                 .with_alignment_y(Alignment::Start)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -1981,7 +1982,7 @@ fn alignment_x_end_left_to_right() {
                 .with_alignment_y(Alignment::Start)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -2033,7 +2034,7 @@ fn alignment_x_end_top_to_bottom() {
                 .with_alignment_y(Alignment::Start)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -2085,7 +2086,7 @@ fn alignment_y_start_top_to_bottom() {
                 .with_alignment_y(Alignment::Start)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -2137,7 +2138,7 @@ fn alignment_y_start_left_to_right() {
                 .with_alignment_y(Alignment::Start)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -2189,7 +2190,7 @@ fn alignment_y_center_top_to_bottom() {
                 .with_alignment_y(Alignment::Center)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -2241,7 +2242,7 @@ fn alignment_y_center_left_to_right() {
                 .with_alignment_y(Alignment::Center)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -2293,7 +2294,7 @@ fn alignment_y_end_top_to_bottom() {
                 .with_alignment_y(Alignment::End)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -2345,7 +2346,7 @@ fn alignment_y_end_left_to_right() {
                 .with_alignment_y(Alignment::End)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(50.0))
@@ -2397,7 +2398,7 @@ fn alignment_center_left_to_right() {
                 .with_alignment_y(Alignment::Center)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(100.0))
@@ -2435,7 +2436,7 @@ fn alignment_center_top_to_bottom() {
                 .with_alignment_y(Alignment::Center)
                 .with_sizing_x(Fixed(500.0))
                 .with_sizing_y(Fixed(700.0))
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Fixed(100.0))
@@ -2475,13 +2476,13 @@ fn navbar_sidebar_statusbar() {
                 .with_sizing_x(Sizing::Grow)
                 .with_sizing_y(Sizing::Grow)
                 .with_layout_direction(LayoutDirection::TopToBottom)
-                .build_with_children(layouter, |layouter| {
+                .build_with_children(layouter, |layouter, _interaction| {
                     // 2
                     UIElement::new()
                         .with_sizing_x(Sizing::Grow)
                         .with_sizing_y(Sizing::Fit)
                         .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                        .build_with_children(layouter, |layouter| {
+                        .build_with_children(layouter, |layouter, _interaction| {
                             // 3
                             UIElement::new()
                                 .with_sizing_x(Sizing::Fixed(100.0))
@@ -2510,7 +2511,7 @@ fn navbar_sidebar_statusbar() {
                         .with_sizing_x(Sizing::Grow)
                         .with_sizing_y(Sizing::Grow)
                         .with_background_color(vec4(0.1, 0.1, 0.1, 1.0))
-                        .build_with_children(layouter, |layouter| {
+                        .build_with_children(layouter, |layouter, _interaction| {
                             // 8
                             UIElement::new()
                                 .with_sizing_x(Sizing::Percent(0.2))
@@ -2529,7 +2530,7 @@ fn navbar_sidebar_statusbar() {
                         .with_sizing_x(Sizing::Grow)
                         .with_sizing_y(Sizing::Fit)
                         .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
-                        .build_with_children(layouter, |layouter| {
+                        .build_with_children(layouter, |layouter, _interaction| {
                             // 11
                             UIElement::new()
                                 .with_sizing_x(Sizing::Fixed(100.0))

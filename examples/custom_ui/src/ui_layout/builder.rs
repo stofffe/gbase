@@ -1,5 +1,6 @@
 use crate::ui_layout::{
-    layouter::UILayouter, LayoutDirection, Padding, Sizing, UIElement, UIElementBuildResult,
+    layouter::UILayouter, Interaction, LayoutDirection, Padding, Sizing, UIElement,
+    UIElementBuildResult,
 };
 use gbase::glam::Vec4;
 
@@ -73,10 +74,10 @@ impl UIContainerBuilder {
         self.builder.element()
     }
 
-    pub fn draw_with_children<F: FnOnce(&mut UILayouter) -> R, R>(
+    pub fn draw_with_children<R>(
         self,
         layouter: &mut UILayouter,
-        children: F,
+        children: impl FnOnce(&mut UILayouter, &Interaction) -> R,
     ) -> UIElementBuildResult<R> {
         self.element().build_with_children(layouter, children)
     }

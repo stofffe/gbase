@@ -110,7 +110,7 @@ impl Callbacks for App {
                     .with_background_color(GREY)
                     .with_padding(Padding::all(10.0))
                     .with_child_gap(10.0)
-                    .build_with_children(layouter, |layouter| {
+                    .build_with_children(layouter, |layouter, _interaction| {
                         let inter = UIElement::new()
                             .with_text(
                                 "Hello     my name is not bobbyyy Hello my name is not bobbyyy Hello my name is not bobbyyy",
