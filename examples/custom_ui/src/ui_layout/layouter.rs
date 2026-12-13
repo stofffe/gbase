@@ -78,6 +78,10 @@ impl UILayouter {
             // already laid out since its from last frame
             let element = &self.last_elems[elem];
 
+            if element.ignore_in_input {
+                continue;
+            }
+
             let mouse_x = self.input.mouse_pos[0];
             let mouse_y = self.input.mouse_pos[1];
 

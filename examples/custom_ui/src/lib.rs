@@ -136,11 +136,11 @@ impl Callbacks for App {
                                 UIElement::new()
                                     .with_sizing_x(Fixed(offset))
                                     .build(layouter);
-                                // TODO: ignore this during hit testing
                                 UIElement::new()
                                     .with_sizing_y(Grow)
                                     .with_sizing_x(Fixed(20.0))
                                     .with_background_color(BLUE)
+                                    .with_ignore_in_input(true)
                                     .build(layouter);
                             });
                         UIElement::new()

@@ -3,7 +3,6 @@
     [] interaction
         [x] button
         [] slider
-            [] add ability to ignore elements
         [] text box
     [] margin?
     [] add min_content version of Fit?
