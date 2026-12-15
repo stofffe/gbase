@@ -122,6 +122,9 @@ fn multiple_top_level() {
     let elements = layouter.elements();
     assert_eq!(elements[1].size[0], 300.0);
     assert_eq!(elements[2].size[0], 200.0);
+
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[2].pos[0], 300.0);
 }
 
 //
@@ -2576,4 +2579,71 @@ fn navbar_sidebar_statusbar() {
 
     assert_eq!(elements[11].size[0], 100.0);
     assert_eq!(elements[11].size[1], 100.0);
+}
+
+#[test]
+fn slider_and_text_in_root() {
+    let mut layouter = UILayouter::new();
+    let mut measurer = TestTextMeasurer::new();
+    let input = DEFAULT_INPUT;
+
+    let slider_value = 0.3;
+    let font_size = 48;
+    let line_height = measurer.layout_text(&slider_value.to_string(), font_size, 500.0);
+
+    layouter.start_frame(
+        DEFAULT_ROOT_WIDTH,
+        DEFAULT_ROOT_HEIGHT,
+        input,
+        &mut measurer,
+        |layouter| {
+            // 1
+            UIElement::new()
+                .with_sizing_x(Fixed(200.0))
+                .with_sizing_y(Fixed(50.0))
+                .with_id("slider")
+                .build_with_children(layouter, |layouter, _| {
+                    let offset = slider_value * 200.0 - 20.0 / 2.0;
+                    // 2
+                    UIElement::new()
+                        .with_sizing_x(Fixed(offset))
+                        .build(layouter);
+                    // 3
+                    UIElement::new()
+                        .with_sizing_x(Fixed(20.0))
+                        .with_sizing_y(Grow)
+                        .with_ignore_in_input(true)
+                        .build(layouter);
+                });
+            // 4
+            UIElement::new()
+                .with_sizing_x(Fixed(500.0))
+                .with_sizing_y(Fit)
+                .with_text(slider_value.to_string())
+                .with_font_size(font_size)
+                .build(layouter);
+        },
+    );
+
+    let elements = layouter.elements();
+
+    assert_eq!(elements[1].size[0], 200.0);
+    assert_eq!(elements[1].size[1], 50.0);
+    assert_eq!(elements[1].pos[0], 0.0);
+    assert_eq!(elements[1].pos[1], 0.0);
+
+    assert_eq!(elements[2].size[0], 200.0 * slider_value - 10.0);
+    assert_eq!(elements[2].size[1], 0.0);
+    assert_eq!(elements[2].pos[0], 0.0);
+    assert_eq!(elements[2].pos[1], 0.0);
+
+    assert_eq!(elements[3].size[0], 20.0);
+    assert_eq!(elements[3].size[1], 50.0);
+    assert_eq!(elements[3].pos[0], 200.0 * slider_value - 10.0);
+    assert_eq!(elements[3].pos[1], 0.0);
+
+    assert_eq!(elements[4].size[0], 500.0);
+    assert_eq!(elements[4].size[1], line_height.height);
+    assert_eq!(elements[4].pos[0], 200.0);
+    assert_eq!(elements[4].pos[1], 0.0);
 }

@@ -2,18 +2,22 @@
     [] many element in root doesnt work, slider + text
     [] interaction
         [x] button
-        [] slider
+        [x] slider
         [] text box
+        [] floating windows
+        [] scrolling
+    [] rounded borders
+        [] graphics
+        [] interaction
     [] margin?
     [] add min_content version of Fit?
     [] evaluate builder vs element (interaction?)
     [/] use different width/heights x/y padding and so on for tests
         [x] alignment
     [/] min > max what happens? (assert for now)
-    [/] test padding
-    [/] add tests for layout 
-    [/] figure out when to use min/max/preferred/final width
-        [] actually use min and max override
+    [x] add tests for layout 
+    [x] figure out when to use min/max/preferred/final width
+    [x] test padding
     [x] alignment
     [x] apply override in grow/shrink
     [x] make position pass handle axis 

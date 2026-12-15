@@ -78,6 +78,7 @@ impl UILayouter {
             // already laid out since its from last frame
             let element = &self.last_elems[elem];
 
+            // pass through input
             if element.ignore_in_input {
                 continue;
             }
@@ -652,7 +653,7 @@ impl UILayouter {
             Axis::Y => 1,
         };
 
-        for elem in 1..self.elems.len() {
+        for elem in 0..self.elems.len() {
             let element = &self.elems[elem];
 
             let mut pos = element.pos[i];
