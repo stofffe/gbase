@@ -17,7 +17,7 @@ use gbase::{
     glam::{vec4, Vec4},
     input::{self, MouseButton},
     render::{self, SamplerBuilder},
-    tracing, wgpu, CallbackResult, Callbacks, Context,
+    wgpu, CallbackResult, Callbacks, Context,
 };
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
@@ -117,28 +117,34 @@ impl Callbacks for App {
                     .with_layout_direction(LeftToRight)
                     .with_child_gap(10.0)
                     .build_with_children(layouter, |layouter, _| {
+                        let handle_width = 20.0;
+                        let slider_width = 200.0;
+                        let slider_height = 50.0;
                         UIElement::new()
-                            .with_sizing_x(Fixed(200.0))
-                            .with_sizing_y(Fixed(50.0))
+                            .with_sizing_x(Fixed(slider_width))
+                            .with_sizing_y(Fixed(slider_height))
                             .with_id("slider")
                             .with_background_color(GREY)
                             .build_with_children(layouter, |layouter, interaction| {
+                                // we shrink the range by a half handle on both sides
                                 if interaction.active {
-                                    tracing::info!(
-                                        "{:?}",
-                                        interaction.mouse_pos_relative_normalized
-                                    );
-                                    self.slider_value =
-                                        interaction.mouse_pos_relative_normalized[0];
+                                    // only let slider go from 0 --> slider width - handle width
+                                    // also shift by half a handle to center it
+                                    let handle_center = interaction.mouse_pos_relative[0];
+                                    let handle_shifted = handle_center - handle_width / 2.0;
+                                    let remaining_slider_width = slider_width - handle_width;
+                                    let slider_value = handle_shifted / remaining_slider_width;
+                                    self.slider_value = slider_value.clamp(0.0, 1.0);
                                 }
 
-                                let offset = self.slider_value * 200.0 - 20.0 / 2.0;
+                                let offset = self.slider_value * (slider_width - handle_width);
+
                                 UIElement::new()
                                     .with_sizing_x(Fixed(offset))
                                     .build(layouter);
                                 UIElement::new()
                                     .with_sizing_y(Grow)
-                                    .with_sizing_x(Fixed(20.0))
+                                    .with_sizing_x(Fixed(handle_width))
                                     .with_background_color(BLUE)
                                     .with_ignore_in_input(true)
                                     .build(layouter);
