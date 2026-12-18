@@ -8,8 +8,8 @@
         [] scrolling
     [] rounded borders
         [x] single value
-        [] per corner
-        [] graphics
+        [x] per corner
+        [x] graphics
         [] interaction
     [] margin?
     [] add min_content version of Fit?

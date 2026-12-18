@@ -23,7 +23,7 @@ pub struct UIElement {
     sizing: [Sizing; 2],
     alignment: [Alignment; 2],
     padding: Padding,
-    pub background_color: Vec4,
+    pub background_color: [f32; 4],
     min_override: [f32; 2],
     max_override: [f32; 2],
     pub border_radius: BorderRadius, // could add per corner later
@@ -34,7 +34,7 @@ pub struct UIElement {
 
     // text
     pub text: String,
-    pub text_color: Vec4,
+    pub text_color: [f32; 4],
     pub font_size: u32,
 
     // calculated
@@ -66,7 +66,7 @@ impl UIElement {
                 left: 0.0,
                 right: 0.0,
             },
-            background_color: vec4(0.0, 0.0, 0.0, 1.0),
+            background_color: [0.0, 0.0, 0.0, 1.0],
             min_override: [0.0, 0.0],
             max_override: [f32::MAX, f32::MAX],
             border_radius: BorderRadius {
@@ -82,7 +82,7 @@ impl UIElement {
 
             // text
             text: String::new(),
-            text_color: vec4(0.0, 0.0, 0.0, 1.0),
+            text_color: [0.0, 0.0, 0.0, 1.0],
             font_size: 12,
 
             // calculated
@@ -222,7 +222,7 @@ pub enum ContentType {
 #[derive(Debug, Clone)]
 pub struct TextInfo {
     pub text: String,
-    pub text_color: Vec4,
+    pub text_color: [f32; 4],
     pub font_size: u32,
 }
 
@@ -426,8 +426,8 @@ impl UIElement {
         self
     }
 
-    pub fn with_background_color(mut self, background_color: Vec4) -> Self {
-        self.background_color = background_color;
+    pub fn with_background_color(mut self, background_color: impl Into<[f32; 4]>) -> Self {
+        self.background_color = background_color.into();
         self
     }
 
@@ -457,8 +457,8 @@ impl UIElement {
         self
     }
 
-    pub fn with_text_color(mut self, text_color: Vec4) -> Self {
-        self.text_color = text_color;
+    pub fn with_text_color(mut self, text_color: impl Into<[f32; 4]>) -> Self {
+        self.text_color = text_color.into();
         self
     }
 

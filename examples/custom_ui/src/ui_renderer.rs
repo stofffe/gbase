@@ -141,7 +141,7 @@ impl UIRenderer {
 
                 position: [element.pos[0], element.pos[1]],
                 size: [element.size[0], element.size[1]],
-                color: element.background_color.to_array(),
+                color: element.background_color,
                 border_radius: [
                     element.border_radius.top_left,
                     element.border_radius.top_right,
@@ -178,7 +178,7 @@ impl UIRenderer {
 
                         position: [x, y],
                         size: [width, height],
-                        color: element.text_color.to_array(),
+                        color: element.text_color,
                         border_radius: [0.0, 0.0, 0.0, 0.0], // no border radius per glyph
 
                         font_atlas_offset: [

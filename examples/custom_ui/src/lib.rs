@@ -5,16 +5,16 @@ use crate::{
     ui_font::{FontTextMeasurer, UIFonts},
     ui_layout::{
         layouter::{UIInput, UILayouter},
-        BorderRadius,
-        LayoutDirection::LeftToRight,
-        Padding,
-        Sizing::{self, Fit, Fixed, Grow, Percent},
-        UIElement,
+        Padding, Sizing, UIElement,
     },
     ui_renderer::UIRenderer,
 };
 use gbase::{
-    CallbackResult, Callbacks, Context, asset::{self, AssetCache}, glam::{Vec4, vec4}, input::{self, MouseButton}, render::{self, SamplerBuilder}, tracing, wgpu
+    asset::{self, AssetCache},
+    glam::{vec4, Vec4},
+    input::{self, MouseButton},
+    render::{self, SamplerBuilder},
+    tracing, wgpu, CallbackResult, Callbacks, Context,
 };
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
@@ -212,7 +212,7 @@ impl Callbacks for App {
                             .with_sizing_x(Sizing::Fixed(400.0))
                             .with_sizing_y(Sizing::Grow)
                             .with_background_color(GREEN)
-                            .with_border_radius(30.0)
+                            .with_border_radius(100.0)
                             .with_id("GREEN")
                             .build(layouter).interaction.hovered {
                                 tracing::info!("GREEN HOVERED");
