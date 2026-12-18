@@ -1,17 +1,22 @@
-diagnostic (off, derivative_uniformity);
+diagnostic(off, derivative_uniformity);
 
-@group(0) @binding(0) var<uniform> projection: mat4x4f;
-@group(0) @binding(1) var font_atlas_texture: texture_2d<f32>;
-@group(0) @binding(2) var font_atlas_sampler: sampler;
+@group(0) @binding(0)
+var<uniform> projection: mat4x4f;
+@group(0) @binding(1)
+var font_atlas_texture: texture_2d<f32>;
+@group(0) @binding(2)
+var font_atlas_sampler: sampler;
 
 struct VertexInput {
     // instance
-    @location(0) @interpolate(flat) element_type: u32,
+    @interpolate(flat)
+    @location(0) element_type: u32,
     @location(1) position: vec2f,
     @location(2) size: vec2f,
     @location(3) color: vec4f,
-    @location(4) font_atlas_offset: vec2f,
-    @location(5) font_atlas_size: vec2f,
+    @location(4) border_radius: vec4f,
+    @location(5) font_atlas_offset: vec2f,
+    @location(6) font_atlas_size: vec2f,
 }
 
 @vertex
@@ -23,12 +28,11 @@ fn vs_main(
     var out: VertexOutput;
 
     // Generate quad corner 0..1
-    let uv = vec2f(
-        f32(vertex_index & 1u),
-        f32((vertex_index >> 1u) & 1u),
-    );
+    let uv = vec2f(f32(vertex_index & 1u), f32((vertex_index >> 1u) & 1u));
 
     let pixel_pos = in.position + (uv) * in.size;
+    let center = in.position + vec2f(0.5, 0.5) * in.size;
+    let pixel_pos_relative_center = pixel_pos - center;
 
     let position = projection * vec4f(pixel_pos, 0.0, 1.0);
 
@@ -36,6 +40,10 @@ fn vs_main(
     out.clip_position = position;
     out.uv = uv;
     out.color = in.color;
+    out.pixel_pos = pixel_pos;
+    out.pixel_pos_relative_center = pixel_pos_relative_center;
+    out.half_size = in.size * 0.5;
+    out.radius = in.border_radius;
 
     let atlas_offset = in.font_atlas_offset;
     let atlas_size = in.font_atlas_size;
@@ -47,10 +55,15 @@ fn vs_main(
 
 struct VertexOutput {
     @builtin(position) clip_position: vec4f,
-    @location(0) @interpolate(flat) element_type: u32,
+    @interpolate(flat)
+    @location(0) element_type: u32,
     @location(1) uv: vec2f,
     @location(2) color: vec4f,
     @location(3) atlas_uv: vec2f,
+    @location(4) pixel_pos: vec2f,
+    @location(5) pixel_pos_relative_center: vec2f,
+    @location(6) half_size: vec2f,
+    @location(7) radius: vec4f,
 }
 
 const ELEMENT_TYPE_CONTAINER = 0u;
@@ -61,13 +74,16 @@ const EDGE_CUTOFF = 0.5;
 @fragment
 fn fs_main(in: VertexOutput) -> @location(0) vec4f {
     let font_sdf = textureSample(font_atlas_texture, font_atlas_sampler, in.atlas_uv);
-
-    // if true {
-    //     return vec4f(1.0, 1.0, 1.0, 1.0);
-    // }
+    let container_sdf = sdf_box_rounded(in.pixel_pos_relative_center, in.half_size, in.radius);
+    let sdf_half_anti_alias_width = fwidth(container_sdf) * 0.5;
 
     if in.element_type == ELEMENT_TYPE_CONTAINER {
-        return vec4f(in.color);
+        if container_sdf > sdf_half_anti_alias_width {
+            discard;
+        }
+        let anti_alias_alpha = 1.0 - smoothstep(-sdf_half_anti_alias_width, sdf_half_anti_alias_width, container_sdf);
+        let alpha = min(anti_alias_alpha, in.color.a);
+        return vec4f(in.color.xyz, alpha);
     } else if in.element_type == ELEMENT_TYPE_GLYPH {
         let dist = font_sdf.r;
         let w = fwidth(dist);
@@ -77,4 +93,12 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4f {
     } else {
         return vec4f(1.0, 0.0, 1.0, 1.0);
     }
+}
+
+// centered around 0
+fn sdf_box_rounded(point: vec2f, half_size: vec2f, radius: vec4f) -> f32 {
+    var r = select( radius.xw, radius.yz, point.x > 0.0,); // Choose between left/right radii based on x
+    r.x = select(r.y, r.x, point.y > 0.0); // Choose between top/bottom based on y
+    let q = abs(point) - half_size + r.x;
+    return min(max(q.x, q.y), 0.0) + length(max(q, vec2f(0.0))) - r.x;
 }

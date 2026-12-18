@@ -142,6 +142,12 @@ impl UIRenderer {
                 position: [element.pos[0], element.pos[1]],
                 size: [element.size[0], element.size[1]],
                 color: element.background_color.to_array(),
+                border_radius: [
+                    element.border_radius.top_left,
+                    element.border_radius.top_right,
+                    element.border_radius.bottom_right,
+                    element.border_radius.bottom_left,
+                ],
                 font_atlas_offset: [0.0, 0.0],
                 font_atlas_size: [0.0, 0.0],
             });
@@ -173,6 +179,8 @@ impl UIRenderer {
                         position: [x, y],
                         size: [width, height],
                         color: element.text_color.to_array(),
+                        border_radius: [0.0, 0.0, 0.0, 0.0], // no border radius per glyph
+
                         font_atlas_offset: [
                             glyph_info.atlas_offset_x as f32 / atlas_width as f32,
                             glyph_info.atlas_offset_y as f32 / atlas_height as f32,
@@ -399,6 +407,8 @@ pub struct UIElementInstace {
     pub size: [f32; 2],
     pub color: [f32; 4],
 
+    pub border_radius: [f32; 4], // tl, tr, br, bl
+
     // fonts
     pub font_atlas_offset: [f32; 2],
     pub font_atlas_size: [f32; 2],
@@ -413,6 +423,7 @@ impl UIElementInstace {
                 wgpu::VertexFormat::Float32x2, // pos
                 wgpu::VertexFormat::Float32x2, // scale
                 wgpu::VertexFormat::Float32x4, // color
+                wgpu::VertexFormat::Float32x4, // border radius
                 wgpu::VertexFormat::Float32x2, // atlas offset
                 wgpu::VertexFormat::Float32x2, // atlas size
             ],

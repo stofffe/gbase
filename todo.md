@@ -7,6 +7,8 @@
         [] floating windows
         [] scrolling
     [] rounded borders
+        [x] single value
+        [] per corner
         [] graphics
         [] interaction
     [] margin?

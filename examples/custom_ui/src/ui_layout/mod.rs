@@ -26,6 +26,7 @@ pub struct UIElement {
     pub background_color: Vec4,
     min_override: [f32; 2],
     max_override: [f32; 2],
+    pub border_radius: BorderRadius, // could add per corner later
 
     // container
     layout_direction: LayoutDirection,
@@ -68,6 +69,12 @@ impl UIElement {
             background_color: vec4(0.0, 0.0, 0.0, 1.0),
             min_override: [0.0, 0.0],
             max_override: [f32::MAX, f32::MAX],
+            border_radius: BorderRadius {
+                top_left: 0.0,
+                top_right: 0.0,
+                bottom_left: 0.0,
+                bottom_right: 0.0,
+            },
 
             // container
             layout_direction: LayoutDirection::LeftToRight,
@@ -163,7 +170,9 @@ pub struct Interaction {
     pub pressed: bool,
     pub hovered: bool,
     pub active: bool,
+    /// In pixels, can be negative
     pub mouse_pos_relative: [f32; 2],
+    /// [0,1] clamped between edges
     pub mouse_pos_relative_normalized: [f32; 2],
 }
 
@@ -236,6 +245,34 @@ pub enum Alignment {
     Start,
     Center,
     End,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct BorderRadius {
+    pub top_left: f32,
+    pub top_right: f32,
+    pub bottom_left: f32,
+    pub bottom_right: f32,
+}
+
+impl BorderRadius {
+    pub fn new(top_left: f32, top_right: f32, bottom_left: f32, bottom_right: f32) -> Self {
+        Self {
+            top_left,
+            top_right,
+            bottom_left,
+            bottom_right,
+        }
+    }
+
+    pub fn all(radius: f32) -> Self {
+        Self {
+            top_left: radius,
+            top_right: radius,
+            bottom_left: radius,
+            bottom_right: radius,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -458,5 +495,14 @@ impl UIElement {
 
     pub fn set_text_color(&mut self, text_color: Vec4) {
         self.text_color = text_color;
+    }
+
+    pub fn with_border_radius(mut self, border_radius: BorderRadius) -> Self {
+        self.border_radius = border_radius;
+        self
+    }
+
+    pub fn set_border_radius(&mut self, border_radius: BorderRadius) {
+        self.border_radius = border_radius;
     }
 }
