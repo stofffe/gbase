@@ -69,25 +69,30 @@ struct VertexOutput {
 const ELEMENT_TYPE_CONTAINER = 0u;
 const ELEMENT_TYPE_GLYPH = 1u;
 
+// can be used to control font weight
 const EDGE_CUTOFF = 0.5;
 
 @fragment
 fn fs_main(in: VertexOutput) -> @location(0) vec4f {
-    let font_sdf = textureSample(font_atlas_texture, font_atlas_sampler, in.atlas_uv);
     let container_sdf = sdf_box_rounded(in.pixel_pos_relative_center, in.half_size, in.radius);
-    let sdf_half_anti_alias_width = fwidth(container_sdf) * 0.5;
+    let container_half_aa = fwidth(container_sdf) * 0.5;
+
+    let font_sdf = textureSample(font_atlas_texture, font_atlas_sampler, in.atlas_uv).r; // stored in r channel
+    let font_half_aa = fwidth(font_sdf) * 0.5;
 
     if in.element_type == ELEMENT_TYPE_CONTAINER {
-        if container_sdf > sdf_half_anti_alias_width {
+        if container_sdf > container_half_aa {
             discard;
         }
-        let anti_alias_alpha = 1.0 - smoothstep(-sdf_half_anti_alias_width, sdf_half_anti_alias_width, container_sdf);
+        let anti_alias_alpha = 1.0 - smoothstep(-container_half_aa, container_half_aa, container_sdf);
         let alpha = min(anti_alias_alpha, in.color.a);
         return vec4f(in.color.xyz, alpha);
     } else if in.element_type == ELEMENT_TYPE_GLYPH {
-        let dist = font_sdf.r;
-        let w = fwidth(dist);
-        let glyph_alpha = smoothstep(EDGE_CUTOFF - w, EDGE_CUTOFF + w, dist);
+        let glyph_alpha = smoothstep(
+                EDGE_CUTOFF - font_half_aa,
+                EDGE_CUTOFF + font_half_aa,
+                font_sdf,
+            );
         let alpha = min(glyph_alpha, in.color.a);
         return vec4f(in.color.rgb, alpha);
     } else {
@@ -97,7 +102,11 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4f {
 
 // centered around 0
 fn sdf_box_rounded(point: vec2f, half_size: vec2f, radius: vec4f) -> f32 {
-    var r = select( radius.xw, radius.yz, point.x > 0.0,); // Choose between left/right radii based on x
+    var r = select(
+            radius.xw,
+            radius.yz,
+            point.x > 0.0,
+        ); // Choose between left/right radii based on x
     r.x = select(r.y, r.x, point.y > 0.0); // Choose between top/bottom based on y
     let q = abs(point) - half_size + r.x;
     return min(max(q.x, q.y), 0.0) + length(max(q, vec2f(0.0))) - r.x;
