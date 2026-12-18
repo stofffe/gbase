@@ -192,7 +192,7 @@ impl Callbacks for App {
                     .with_sizing_x(Sizing::Fixed(1200.0))
                     .with_sizing_y(Sizing::Fit)
                     .with_background_color(GREY)
-                    .with_padding(Padding::all(10.0))
+                    .with_padding(10.0)
                     .with_child_gap(10.0)
                     .build_with_children(layouter, |layouter, _interaction| {
                         let inter = UIElement::new()
@@ -212,6 +212,7 @@ impl Callbacks for App {
                             .with_sizing_x(Sizing::Fixed(400.0))
                             .with_sizing_y(Sizing::Grow)
                             .with_background_color(GREEN)
+                            .with_border_radius(30.0)
                             .with_id("GREEN")
                             .build(layouter).interaction.hovered {
                                 tracing::info!("GREEN HOVERED");

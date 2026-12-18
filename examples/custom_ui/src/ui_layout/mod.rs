@@ -275,6 +275,12 @@ impl BorderRadius {
     }
 }
 
+impl From<f32> for BorderRadius {
+    fn from(val: f32) -> Self {
+        BorderRadius::all(val)
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Padding {
     top: f32,
@@ -322,6 +328,12 @@ impl Padding {
             Axis::X => self.horizontal_sum(),
             Axis::Y => self.vertical_sum(),
         }
+    }
+}
+
+impl From<f32> for Padding {
+    fn from(value: f32) -> Self {
+        Padding::all(value)
     }
 }
 
@@ -424,8 +436,8 @@ impl UIElement {
         self
     }
 
-    pub fn with_padding(mut self, padding: Padding) -> Self {
-        self.padding = padding;
+    pub fn with_padding(mut self, padding: impl Into<Padding>) -> Self {
+        self.padding = padding.into();
         self
     }
 
@@ -450,8 +462,8 @@ impl UIElement {
         self
     }
 
-    pub fn with_border_radius(mut self, border_radius: BorderRadius) -> Self {
-        self.border_radius = border_radius;
+    pub fn with_border_radius(mut self, border_radius: impl Into<BorderRadius>) -> Self {
+        self.border_radius = border_radius.into();
         self
     }
 }
