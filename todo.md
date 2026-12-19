@@ -1,22 +1,27 @@
 [] ui 2
+    [] hash ids using parent/siblings
+    [] state persistant state that prunes by checking some frame index
+        [] hover animation
     [] many element in root doesnt work, slider + text
     [] interaction
+        [] id collisions
         [x] button
         [x] slider
         [] text box
         [] floating windows
         [] scrolling
-    [] rounded borders
-        [x] single value
-        [x] per corner
-        [x] graphics
-        [] interaction
+    [] swapping fonts?
     [] margin?
     [] add min_content version of Fit?
     [] evaluate builder vs element (interaction?)
     [/] use different width/heights x/y padding and so on for tests
         [x] alignment
     [/] min > max what happens? (assert for now)
+    [x] rounded borders
+        [x] single value
+        [x] per corner
+        [x] graphics
+        [x] interaction (decided not to)
     [x] add tests for layout 
     [x] figure out when to use min/max/preferred/final width
     [x] test padding

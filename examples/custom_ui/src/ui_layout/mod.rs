@@ -7,7 +7,6 @@ mod test;
 use std::{f32, fmt::Display};
 
 use crate::ui_layout::layouter::UILayouter;
-use gbase::glam::{vec4, Vec4};
 
 const ROOT_ELEMENT: usize = 0;
 const DEFAULT_INTERACTION_ID: &str = "DEFAULT_INTERACTION_ID";
@@ -140,6 +139,7 @@ impl UIElement {
     }
 }
 
+// TODO: use static str?
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UIElementId(String);
 
@@ -156,6 +156,10 @@ impl UIElementId {
 
     pub fn none() -> Self {
         Self(DEFAULT_INTERACTION_ID.into())
+    }
+
+    pub fn extend(&self, id: &str) -> UIElementId {
+        UIElementId::new(format!("{}{}", self.0, id))
     }
 }
 

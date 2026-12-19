@@ -1,0 +1,91 @@
+use crate::{
+    ui_layout::{
+        layouter::UILayouter,
+        Sizing::{Fixed, Grow},
+        UIElement, UIElementBuildResult, UIElementId,
+    },
+    BLUE, GREY,
+};
+
+pub fn slider_fixed(
+    layouter: &mut UILayouter,
+    id: impl Into<UIElementId>,
+    min: f32,
+    max: f32,
+    value: &mut f32,
+) -> UIElementBuildResult<()> {
+    slider_advanced(
+        layouter,
+        id,
+        min,
+        max,
+        value,
+        UIElement::new()
+            .with_sizing_x(Fixed(300.0))
+            .with_sizing_y(Fixed(50.0))
+            .with_id("slider")
+            .with_background_color(GREY)
+            .with_border_radius(5.0),
+        UIElement::new()
+            .with_sizing_y(Grow)
+            .with_sizing_x(Fixed(20.0))
+            .with_background_color(BLUE)
+            .with_border_radius(4.0)
+            .with_ignore_in_input(true),
+    )
+}
+
+pub fn slider_advanced(
+    layouter: &mut UILayouter,
+    id: impl Into<UIElementId>,
+    min: f32,
+    max: f32,
+    value: &mut f32,
+    container: UIElement,
+    handle: UIElement,
+) -> UIElementBuildResult<()> {
+    let id = id.into();
+    let slider_container_id = id.clone().extend("_slider_container");
+    let slider_handle_id = id.extend("_slider_handle");
+
+    let mut normalized_value = (*value - min) / (max - min);
+    container
+        .with_id(slider_container_id.clone())
+        .build_with_children(layouter, |layouter, interaction| {
+            let slider_width = layouter
+                .get_last_elem(slider_container_id)
+                .map_or(0.0, |elem| elem.size[0]);
+            let handle_width = layouter
+                .get_last_elem(slider_handle_id.clone())
+                .map_or(0.0, |elem| elem.size[0]);
+
+            // we shrink the range by a half handle on both sides
+            if interaction.active {
+                // only let slider go from 0 --> slider width - handle width
+                // also shift by half a handle to center it
+                let handle_center = interaction.mouse_pos_relative[0];
+                let handle_shifted = handle_center - handle_width / 2.0;
+                let remaining_slider_width = slider_width - handle_width;
+                let slider_value = handle_shifted / remaining_slider_width;
+                normalized_value = slider_value.clamp(0.0, 1.0);
+            }
+
+            let offset = normalized_value * (slider_width - handle_width);
+
+            UIElement::new()
+                .with_sizing_x(Fixed(offset))
+                .build(layouter);
+
+            handle
+                .with_id(slider_handle_id)
+                .with_ignore_in_input(true)
+                .build(layouter);
+
+            // update value
+            *value = remap(normalized_value, 0.0, 1.0, min, max);
+        })
+}
+
+fn remap(value: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f32 {
+    out_min + (value - in_min) * (out_max - out_min) / (in_max - in_min)
+}

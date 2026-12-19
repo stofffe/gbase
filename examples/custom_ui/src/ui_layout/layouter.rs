@@ -58,6 +58,11 @@ impl UILayouter {
         }
     }
 
+    pub fn get_last_elem(&self, id: impl Into<UIElementId>) -> Option<&UIElement> {
+        let id = id.into();
+        self.last_elems.iter().find(|&last_elem| last_elem.id == id)
+    }
+
     pub fn start_frame(
         &mut self,
         width: f32,
@@ -91,6 +96,8 @@ impl UILayouter {
             let elem_top = element.pos[1];
             let elem_bottom = element.pos[1] + element.size[1];
 
+            // could do more advanced sdf border radius testing but we cant control
+            // how renderer renders border and its simpler/faster so keep it rectangular
             let mouse_inside = mouse_x >= elem_left
                 && mouse_x <= elem_right
                 && mouse_y >= elem_top
