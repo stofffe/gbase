@@ -9,12 +9,11 @@ use std::{f32, fmt::Display};
 use crate::ui_layout::layouter::UILayouter;
 
 const ROOT_ELEMENT: usize = 0;
-const DEFAULT_INTERACTION_ID: &str = "DEFAULT_INTERACTION_ID";
 
 #[derive(Debug, Clone)]
 pub struct UIElement {
     // interaction
-    id: UIElementId,
+    id: Option<UIElementId>,
     consume_hot: bool,
 
     // general
@@ -52,7 +51,7 @@ impl UIElement {
     pub fn new() -> Self {
         Self {
             // interaction
-            id: UIElementId::new(DEFAULT_INTERACTION_ID),
+            id: None,
             consume_hot: false,
 
             // general
@@ -154,10 +153,6 @@ impl UIElementId {
         Self(id.into())
     }
 
-    pub fn none() -> Self {
-        Self(DEFAULT_INTERACTION_ID.into())
-    }
-
     pub fn extend(&self, id: &str) -> UIElementId {
         UIElementId::new(format!("{}{}", self.0, id))
     }
@@ -166,6 +161,12 @@ impl UIElementId {
 impl<T: Into<String>> From<T> for UIElementId {
     fn from(value: T) -> Self {
         UIElementId::new(value)
+    }
+}
+
+impl AsRef<UIElementId> for UIElementId {
+    fn as_ref(&self) -> &UIElementId {
+        self
     }
 }
 
@@ -371,7 +372,7 @@ pub struct Glyph {
 
 impl UIElement {
     pub fn with_id(mut self, id: impl Into<UIElementId>) -> Self {
-        self.id = id.into();
+        self.id = Some(id.into());
         self
     }
 

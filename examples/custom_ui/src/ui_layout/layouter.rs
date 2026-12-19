@@ -2,7 +2,7 @@ use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
         Alignment, Axis, ContentType, Interaction, LayoutDirection, Sizing, TextInfo, UIElement,
-        UIElementBuildResult, UIElementId, DEFAULT_INTERACTION_ID, ROOT_ELEMENT,
+        UIElementBuildResult, UIElementId, ROOT_ELEMENT,
     },
 };
 use gbase::rustc_hash::FxHashMap;
@@ -37,10 +37,9 @@ pub struct UILayouter {
     // input/interaction
     input: UIInput,
     interactions: FxHashMap<UIElementId, Interaction>,
-
-    // cross frame
     last_elems: Vec<UIElement>,
-    pub last_active_elem: UIElementId,
+    last_interactive_elems: FxHashMap<UIElementId, UIElement>,
+    last_active_elem: Option<UIElementId>,
 }
 
 impl UILayouter {
@@ -49,19 +48,20 @@ impl UILayouter {
             elems: Vec::new(),
             element_stack: Vec::new(),
             last_elems: Vec::new(),
+            last_interactive_elems: FxHashMap::default(),
             interactions: FxHashMap::default(),
             input: UIInput {
                 mouse_pos: [0.0, 0.0],
                 mouse_left_pressed: false,
                 mouse_left_released: false,
             },
-            last_active_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
+            last_active_elem: None,
         }
     }
 
-    pub fn get_last_elem(&self, id: impl Into<UIElementId>) -> Option<&UIElement> {
-        let id = id.into();
-        self.last_elems.iter().find(|&last_elem| last_elem.id == id)
+    /// Tries to get interactive element from last frame
+    pub fn get_interactive_elem(&self, id: impl AsRef<UIElementId>) -> Option<&UIElement> {
+        self.last_interactive_elems.get(id.as_ref())
     }
 
     pub fn start_frame(
@@ -74,6 +74,13 @@ impl UILayouter {
     ) {
         // setup input
         self.last_elems = self.elems.clone();
+        self.last_interactive_elems.clear();
+        for elem in self.last_elems.iter().cloned() {
+            if let Some(elem_id) = elem.id.clone() {
+                self.last_interactive_elems.insert(elem_id, elem);
+            }
+        }
+
         self.input = input;
         self.interactions.clear();
 
@@ -108,15 +115,15 @@ impl UILayouter {
 
             // dont do interaction logic for elenents without id
             // EXCEPT for consuming hover which is done above
-            if element.id == UIElementId::none() {
+            let Some(element_id) = element.id.clone() else {
                 continue;
-            }
+            };
 
             // active
             if hovered && self.input.mouse_left_pressed {
-                self.last_active_elem = element.id.clone();
+                self.last_active_elem = Some(element_id.clone());
             }
-            let active = self.last_active_elem == element.id;
+            let active = self.last_active_elem == Some(element_id.clone());
 
             // pressed
             let pressed = hovered && active && self.input.mouse_left_released;
@@ -132,7 +139,7 @@ impl UILayouter {
             ];
 
             self.interactions.insert(
-                element.id.clone(),
+                element_id,
                 Interaction {
                     pressed,
                     hovered,
@@ -145,7 +152,7 @@ impl UILayouter {
 
         // clear active if needed
         if self.input.mouse_left_released {
-            self.last_active_elem = UIElementId::new(DEFAULT_INTERACTION_ID);
+            self.last_active_elem = None;
         }
 
         // reset state
@@ -172,27 +179,11 @@ impl UILayouter {
         children: impl FnOnce(&mut UILayouter, Option<Interaction>) -> R,
     ) -> UIElementBuildResult<R> {
         //
-        // Interaction using last frames elements
-        //
-
-        let mut interaction = None;
-        if element.id != UIElementId::none() {
-            interaction = Some(self.interactions.get(&element.id).cloned().unwrap_or(
-                Interaction {
-                    pressed: false,
-                    hovered: false,
-                    active: false,
-                    mouse_pos_relative: [0.0, 0.0],
-                    mouse_pos_relative_normalized: [0.0, 0.0],
-                },
-            ));
-        }
-
-        //
         // Open element
         //
 
         let mut element = element;
+        let element_id = element.id.clone();
 
         // set parent
         let parent_index = *self
@@ -210,9 +201,18 @@ impl UILayouter {
         self.element_stack.push(element_index);
 
         //
-        // Handle children
+        // Handle user callback
         //
 
+        let interaction = element_id.clone().map(|id| {
+            self.interactions.get(&id).cloned().unwrap_or(Interaction {
+                pressed: false,
+                hovered: false,
+                active: false,
+                mouse_pos_relative: [0.0, 0.0],
+                mouse_pos_relative_normalized: [0.0, 0.0],
+            })
+        });
         let result = children(self, interaction.clone());
 
         //

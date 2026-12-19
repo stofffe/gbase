@@ -55,10 +55,10 @@ pub fn slider_advanced(
             let interaction = interaction.unwrap();
 
             let slider_width = layouter
-                .get_last_elem(slider_container_id)
+                .get_interactive_elem(slider_container_id)
                 .map_or(0.0, |elem| elem.size[0]);
             let handle_width = layouter
-                .get_last_elem(slider_handle_id.clone())
+                .get_interactive_elem(slider_handle_id.clone())
                 .map_or(0.0, |elem| elem.size[0]);
 
             // we shrink the range by a half handle on both sides
