@@ -52,6 +52,8 @@ pub fn slider_advanced(
     container
         .with_id(slider_container_id.clone())
         .build_with_children(layouter, |layouter, interaction| {
+            let interaction = interaction.unwrap();
+
             let slider_width = layouter
                 .get_last_elem(slider_container_id)
                 .map_or(0.0, |elem| elem.size[0]);
@@ -78,7 +80,7 @@ pub fn slider_advanced(
 
             handle
                 .with_id(slider_handle_id)
-                .with_consume_hot(true)
+                .with_consume_hot(false)
                 .build(layouter);
 
             // update value

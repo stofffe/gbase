@@ -169,23 +169,24 @@ impl UILayouter {
     pub fn add_element<R>(
         &mut self,
         element: UIElement,
-        children: impl FnOnce(&mut UILayouter, &Interaction) -> R,
+        children: impl FnOnce(&mut UILayouter, Option<Interaction>) -> R,
     ) -> UIElementBuildResult<R> {
         //
         // Interaction using last frames elements
         //
 
-        let interaction = self
-            .interactions
-            .get(&element.id)
-            .cloned()
-            .unwrap_or(Interaction {
-                pressed: false,
-                hovered: false,
-                active: false,
-                mouse_pos_relative: [0.0, 0.0],
-                mouse_pos_relative_normalized: [0.0, 0.0],
-            });
+        let mut interaction = None;
+        if element.id != UIElementId::none() {
+            interaction = Some(self.interactions.get(&element.id).cloned().unwrap_or(
+                Interaction {
+                    pressed: false,
+                    hovered: false,
+                    active: false,
+                    mouse_pos_relative: [0.0, 0.0],
+                    mouse_pos_relative_normalized: [0.0, 0.0],
+                },
+            ));
+        }
 
         //
         // Open element
@@ -212,7 +213,7 @@ impl UILayouter {
         // Handle children
         //
 
-        let result = children(self, &interaction);
+        let result = children(self, interaction.clone());
 
         //
         // Close element

@@ -108,7 +108,7 @@ impl UIElement {
     pub fn build_with_children<R>(
         self,
         layouter: &mut UILayouter,
-        children: impl FnOnce(&mut UILayouter, &Interaction) -> R,
+        children: impl FnOnce(&mut UILayouter, Option<Interaction>) -> R,
     ) -> UIElementBuildResult<R> {
         layouter.add_element(self, children)
     }
@@ -182,7 +182,7 @@ pub struct Interaction {
 
 #[derive(Clone)]
 pub struct UIElementBuildResult<R> {
-    pub interaction: Interaction,
+    pub interaction: Option<Interaction>,
     pub result: R,
 }
 

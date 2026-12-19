@@ -170,6 +170,7 @@ impl Callbacks for App {
                             .with_background_color(GREY)
                             .build(layouter)
                             .interaction
+                            .expect("element had no interaction")
                             .pressed
                         {
                             self.slider_value = (slider_min + slider_max) * 0.5;
