@@ -15,7 +15,7 @@ const DEFAULT_INTERACTION_ID: &str = "DEFAULT_INTERACTION_ID";
 pub struct UIElement {
     // interaction
     id: UIElementId,
-    ignore_in_input: bool,
+    consume_hot: bool,
 
     // general
     content_type: ContentType,
@@ -53,7 +53,7 @@ impl UIElement {
         Self {
             // interaction
             id: UIElementId::new(DEFAULT_INTERACTION_ID),
-            ignore_in_input: false,
+            consume_hot: false,
 
             // general
             content_type: ContentType::Children,
@@ -140,7 +140,7 @@ impl UIElement {
 }
 
 // TODO: use static str?
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct UIElementId(String);
 
 impl Display for UIElementId {
@@ -169,7 +169,7 @@ impl<T: Into<String>> From<T> for UIElementId {
     }
 }
 
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct Interaction {
     pub pressed: bool,
     pub hovered: bool,
@@ -374,16 +374,10 @@ impl UIElement {
         self.id = id.into();
         self
     }
-    pub fn set_id(&mut self, id: impl Into<UIElementId>) {
-        self.id = id.into();
-    }
 
-    pub fn with_ignore_in_input(mut self, ignore_in_input: bool) -> Self {
-        self.ignore_in_input = ignore_in_input;
+    pub fn with_consume_hot(mut self, ignore_in_input: bool) -> Self {
+        self.consume_hot = ignore_in_input;
         self
-    }
-    pub fn set_ignore_in_input(&mut self, ignore_in_input: bool) {
-        self.ignore_in_input = ignore_in_input;
     }
 
     //

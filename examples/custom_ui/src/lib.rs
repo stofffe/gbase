@@ -19,7 +19,7 @@ use gbase::{
     glam::{vec4, Vec4},
     input::{self, MouseButton},
     render::{self, SamplerBuilder},
-    wgpu, CallbackResult, Callbacks, Context,
+    tracing, wgpu, CallbackResult, Callbacks, Context,
 };
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
@@ -107,28 +107,8 @@ impl Callbacks for App {
         let mouse_released = input::mouse_button_released(ctx, MouseButton::Left);
         let input = UIInput::new(mouse_pos, mouse_pressed, mouse_released);
 
-        // // border radius
-        // self.layouter.start_frame(
-        //     screen_size.width as f32,
-        //     screen_size.height as f32,
-        //     input,
-        //     &mut text_measurer,
-        //     |layouter| {
-        //         UIElement::new()
-        //             .with_sizing_x(Grow)
-        //             .with_sizing_y(Grow)
-        //             .with_layout_direction(LeftToRight)
-        //             .with_child_gap(10.0)
-        //             .build_with_children(layouter, |layouter, _| {
-        //                 UIElement::new()
-        //                     .with_sizing_x(Fixed(500.0))
-        //                     .with_sizing_y(Fixed(500.0))
-        //                     .with_border_radius(BorderRadius::all(30.0))
-        //                     .with_background_color(BLUE)
-        //                     .build(layouter);
-        //             });
-        //     },
-        // );
+        let slider_min = 100.0;
+        let slider_max = 200.0;
 
         // slider
         self.layouter.start_frame(
@@ -141,15 +121,21 @@ impl Callbacks for App {
                     .with_sizing_x(Grow)
                     .with_sizing_y(Fit)
                     .with_layout_direction(LeftToRight)
-                    .with_child_gap(10.0)
+                    .with_child_gap(20.0)
                     .with_layout_direction(TopToBottom)
                     .build_with_children(layouter, |layouter, _| {
-                        slider_fixed(layouter, "fslider1", 100.0, 200.0, &mut self.slider_value);
+                        slider_fixed(
+                            layouter,
+                            "fslider1",
+                            slider_min,
+                            slider_max,
+                            &mut self.slider_value,
+                        );
                         slider_advanced(
                             layouter,
                             "slider2",
-                            100.0,
-                            200.0,
+                            slider_min,
+                            slider_max,
                             &mut self.slider_value,
                             UIElement::new()
                                 .with_sizing_x(Grow)
@@ -171,9 +157,28 @@ impl Callbacks for App {
                             .with_text_color(WHITE)
                             .with_font_size(48)
                             .build(layouter);
+
+                        if UIElement::new()
+                            .with_id("btn")
+                            .with_sizing_x(Fixed(100.0))
+                            .with_sizing_y(Fit)
+                            .with_text("Reset")
+                            .with_text_color(WHITE)
+                            .with_font_size(24)
+                            .with_border_radius(20.0)
+                            .with_padding(10.0)
+                            .with_background_color(GREY)
+                            .build(layouter)
+                            .interaction
+                            .pressed
+                        {
+                            self.slider_value = (slider_min + slider_max) * 0.5;
+                        };
                     });
             },
         );
+
+        // tracing::info!("active  {}", self.layouter.last_active_elem);
 
         // // text
         // self.layouter.start_frame(

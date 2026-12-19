@@ -5,6 +5,7 @@ use crate::{
         UIElementBuildResult, UIElementId, DEFAULT_INTERACTION_ID, ROOT_ELEMENT,
     },
 };
+use gbase::rustc_hash::FxHashMap;
 
 #[derive(Debug, Clone)]
 pub struct UIInput {
@@ -34,11 +35,12 @@ pub struct UILayouter {
     element_stack: Vec<usize>,
 
     // input/interaction
-    last_elems: Vec<UIElement>,
     input: UIInput,
-    hot_elem: UIElementId,
-    active_elem: UIElementId,
-    pressed_elem: UIElementId,
+    interactions: FxHashMap<UIElementId, Interaction>,
+
+    // cross frame
+    last_elems: Vec<UIElement>,
+    pub last_active_elem: UIElementId,
 }
 
 impl UILayouter {
@@ -47,14 +49,13 @@ impl UILayouter {
             elems: Vec::new(),
             element_stack: Vec::new(),
             last_elems: Vec::new(),
+            interactions: FxHashMap::default(),
             input: UIInput {
                 mouse_pos: [0.0, 0.0],
                 mouse_left_pressed: false,
                 mouse_left_released: false,
             },
-            hot_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
-            active_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
-            pressed_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
+            last_active_elem: UIElementId::new(DEFAULT_INTERACTION_ID),
         }
     }
 
@@ -73,8 +74,10 @@ impl UILayouter {
     ) {
         // setup input
         self.last_elems = self.elems.clone();
-        self.pressed_elem = UIElementId::new(DEFAULT_INTERACTION_ID);
         self.input = input;
+        self.interactions.clear();
+
+        let mut hot_consumed = false;
 
         // iterate reverse bfs to find hot element
         // assumes that later drawn elements are above
@@ -83,14 +86,6 @@ impl UILayouter {
             // already laid out since its from last frame
             let element = &self.last_elems[elem];
 
-            // pass through input
-            if element.ignore_in_input {
-                continue;
-            }
-
-            let mouse_x = self.input.mouse_pos[0];
-            let mouse_y = self.input.mouse_pos[1];
-
             let elem_left = element.pos[0];
             let elem_right = element.pos[0] + element.size[0];
             let elem_top = element.pos[1];
@@ -98,32 +93,59 @@ impl UILayouter {
 
             // could do more advanced sdf border radius testing but we cant control
             // how renderer renders border and its simpler/faster so keep it rectangular
+            let mouse_x = self.input.mouse_pos[0];
+            let mouse_y = self.input.mouse_pos[1];
             let mouse_inside = mouse_x >= elem_left
                 && mouse_x <= elem_right
                 && mouse_y >= elem_top
                 && mouse_y <= elem_bottom;
 
-            if mouse_inside {
-                // set hot
-                self.hot_elem = element.id.clone();
-
-                // set active
-                if self.input.mouse_left_pressed {
-                    self.active_elem = element.id.clone();
-                }
-
-                // set pressed
-                if self.input.mouse_left_released && element.id == self.active_elem {
-                    self.pressed_elem = element.id.clone();
-                }
-
-                break;
+            // set hovered and consume hot
+            let hovered = !hot_consumed && mouse_inside;
+            if mouse_inside && element.consume_hot {
+                hot_consumed = true;
             }
+
+            // dont do interaction logic for elenents without id
+            // EXCEPT for consuming hover which is done above
+            if element.id == UIElementId::none() {
+                continue;
+            }
+
+            // active
+            if hovered && self.input.mouse_left_pressed {
+                self.last_active_elem = element.id.clone();
+            }
+            let active = self.last_active_elem == element.id;
+
+            // pressed
+            let pressed = hovered && active && self.input.mouse_left_released;
+
+            // mouse pos
+            let mouse_pos_relative = [
+                self.input.mouse_pos[0] - element.pos[0],
+                self.input.mouse_pos[1] - element.pos[1],
+            ];
+            let mouse_pos_relative_normalized = [
+                (mouse_pos_relative[0] / element.size[0]).clamp(0.0, 1.0),
+                (mouse_pos_relative[1] / element.size[1]).clamp(0.0, 1.0),
+            ];
+
+            self.interactions.insert(
+                element.id.clone(),
+                Interaction {
+                    pressed,
+                    hovered,
+                    active,
+                    mouse_pos_relative,
+                    mouse_pos_relative_normalized,
+                },
+            );
         }
 
         // clear active if needed
         if self.input.mouse_left_released {
-            self.active_elem = UIElementId::new(DEFAULT_INTERACTION_ID);
+            self.last_active_elem = UIElementId::new(DEFAULT_INTERACTION_ID);
         }
 
         // reset state
@@ -153,42 +175,17 @@ impl UILayouter {
         // Interaction using last frames elements
         //
 
-        let last_elem = self
-            .last_elems
-            .iter()
-            .find(|&last_elem| last_elem.id == element.id);
-
-        let interaction = if let Some(last_elem) = last_elem {
-            let mouse_pos_relative = [
-                self.input.mouse_pos[0] - last_elem.pos[0],
-                self.input.mouse_pos[1] - last_elem.pos[1],
-            ];
-
-            let mouse_pos_relative_normalized = [
-                (mouse_pos_relative[0] / last_elem.size[0]).clamp(0.0, 1.0),
-                (mouse_pos_relative[1] / last_elem.size[1]).clamp(0.0, 1.0),
-            ];
-
-            let hovered = last_elem.id == self.hot_elem;
-            let active = last_elem.id == self.active_elem;
-            let pressed = last_elem.id == self.pressed_elem;
-
-            Interaction {
-                hovered,
-                active,
-                pressed,
-                mouse_pos_relative,
-                mouse_pos_relative_normalized,
-            }
-        } else {
-            Interaction {
+        let interaction = self
+            .interactions
+            .get(&element.id)
+            .cloned()
+            .unwrap_or(Interaction {
                 pressed: false,
                 hovered: false,
                 active: false,
                 mouse_pos_relative: [0.0, 0.0],
                 mouse_pos_relative_normalized: [0.0, 0.0],
-            }
-        };
+            });
 
         //
         // Open element

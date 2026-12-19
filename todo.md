@@ -14,6 +14,9 @@
     [] margin?
     [] add min_content version of Fit?
     [] evaluate builder vs element (interaction?)
+    [] text 
+        [] alignmetn
+        [] fit in both axis
     [/] use different width/heights x/y padding and so on for tests
         [x] alignment
     [/] min > max what happens? (assert for now)

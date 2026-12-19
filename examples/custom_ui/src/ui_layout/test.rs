@@ -2612,7 +2612,7 @@ fn slider_and_text_in_root() {
                     UIElement::new()
                         .with_sizing_x(Fixed(20.0))
                         .with_sizing_y(Grow)
-                        .with_ignore_in_input(true)
+                        .with_consume_hot(true)
                         .build(layouter);
                 });
             // 4

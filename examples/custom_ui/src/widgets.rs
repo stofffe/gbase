@@ -31,7 +31,7 @@ pub fn slider_fixed(
             .with_sizing_x(Fixed(20.0))
             .with_background_color(BLUE)
             .with_border_radius(4.0)
-            .with_ignore_in_input(true),
+            .with_consume_hot(true),
     )
 }
 
@@ -78,7 +78,7 @@ pub fn slider_advanced(
 
             handle
                 .with_id(slider_handle_id)
-                .with_ignore_in_input(true)
+                .with_consume_hot(true)
                 .build(layouter);
 
             // update value

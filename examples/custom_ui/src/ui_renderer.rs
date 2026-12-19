@@ -49,7 +49,7 @@ impl UIRenderer {
         for char in '0'..='9' {
             font_atlas_supported_chars.push(char);
         }
-        for char in " \t\n,.;/".chars() {
+        for char in " \t\n,.:;/".chars() {
             font_atlas_supported_chars.push(char);
         }
 
