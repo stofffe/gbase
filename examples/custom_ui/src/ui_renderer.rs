@@ -141,9 +141,9 @@ impl UIRenderer {
             let element = &ui_elements[elem];
 
             let interaction = element
-                .id
+                .local_id
                 .clone()
-                .and_then(|id| layouter.get_interaction(id));
+                .and_then(|id| layouter.get_interaction_absolute(id));
 
             let mut background_color = element.background_color;
             if let Some(state) = interaction {

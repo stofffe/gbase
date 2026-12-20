@@ -13,8 +13,8 @@ const ROOT_ELEMENT: usize = 0;
 #[derive(Debug, Clone)]
 pub struct UIElement {
     // interaction
-    pub id: Option<UIElementId>,
-    closes_parent_id: Option<UIElementId>,
+    pub local_id: Option<UIElementId>,
+    parent_scoped_id: Option<UIElementId>,
     consume_hot: bool,
     consume_active: bool,
     override_hover: Option<bool>,
@@ -60,8 +60,8 @@ impl UIElement {
     pub fn new() -> Self {
         Self {
             // interaction
-            id: None,
-            closes_parent_id: None,
+            local_id: None,
+            parent_scoped_id: None,
             consume_hot: true,
             consume_active: true,
             override_hover: None,
@@ -124,7 +124,7 @@ impl UIElement {
     pub fn build_with_children<R>(
         self,
         layouter: &mut UILayouter,
-        children: impl FnOnce(&mut UILayouter, Option<Interaction>) -> R,
+        children: impl FnOnce(&mut UILayouter, Option<UIElementId>) -> R,
     ) -> UIElementBuildResult<R> {
         layouter.add_element(self, children)
     }
@@ -152,6 +152,16 @@ impl UIElement {
             Axis::X => self.pos[0] + self.padding.left,
             Axis::Y => self.pos[1] + self.padding.top,
         }
+    }
+
+    pub fn scoped_id(&self) -> Option<UIElementId> {
+        let Some(parent_id) = self.parent_scoped_id.as_ref() else {
+            return self.local_id.clone();
+        };
+
+        self.local_id
+            .as_ref()
+            .map(|local_id| parent_id.extend(local_id.clone()))
     }
 }
 
@@ -432,7 +442,7 @@ pub struct Glyph {
 
 impl UIElement {
     pub fn with_id(mut self, id: impl Into<UIElementId>) -> Self {
-        self.id = Some(id.into());
+        self.local_id = Some(id.into());
         self
     }
 

@@ -41,20 +41,34 @@ pub fn slider_advanced(
     container: UIElement,
     handle: UIElement,
 ) -> UIElementBuildResult<()> {
-    let slider_container_id = container.id.clone().unwrap_or(UIElementId::new("slider"));
-    let slider_handle_id = handle.id.clone().unwrap_or(UIElementId::new("handle"));
+    let slider_container_id = container
+        .local_id
+        .clone()
+        .unwrap_or(UIElementId::new("slider"));
+    let slider_handle_id = handle
+        .local_id
+        .clone()
+        .unwrap_or(UIElementId::new("handle"));
 
     let mut normalized_value = (*value - min) / (max - min);
     container
         .with_id(slider_container_id.clone())
-        .build_with_children(layouter, |layouter, interaction| {
-            let interaction = interaction.unwrap();
+        .build_with_children(layouter, |layouter, slider_id| {
+            let Some(interaction) = layouter.get_interaction_current_scope().cloned() else {
+                return;
+            };
+            // let Some(interaction) = layouter
+            //     .get_interaction_absolute(slider_id.clone())
+            //     .cloned()
+            // else {
+            //     return;
+            // };
 
             let slider_width = layouter
-                .get_elem(slider_container_id)
+                .get_elem_current_scope()
                 .map_or(0.0, |elem| elem.size[0]);
             let handle_width = layouter
-                .get_elem(slider_handle_id.clone())
+                .get_elem_relative(slider_handle_id.clone())
                 .map_or(0.0, |elem| elem.size[0]);
 
             // we shrink the range by a half handle on both sides

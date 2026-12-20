@@ -43,12 +43,76 @@ impl UILayouter {
         }
     }
 
-    pub fn get_elem(&self, id: impl AsRef<UIElementId>) -> Option<&UIElement> {
-        self.last_interactive_elems.get(id.as_ref())
+    /// Gets the id of element owning the current scope
+    pub fn get_current_scope_id(&self) -> Option<UIElementId> {
+        let current_index = *self
+            .element_stack
+            .last()
+            .expect("element stack should not be empty when opening an element");
+
+        self.elems[current_index].scoped_id()
     }
 
-    pub fn get_interaction(&self, id: impl AsRef<UIElementId>) -> Option<&Interaction> {
-        self.interactions.get(id.as_ref())
+    /// Gets the element owning the current scope
+    pub fn get_elem_current_scope(&self) -> Option<&UIElement> {
+        let id = self.get_current_scope_id()?;
+
+        self.get_elem_absolute(id)
+    }
+
+    /// Gets interaction of the element owning the current scope
+    pub fn get_interaction_current_scope(&self) -> Option<&Interaction> {
+        let id = self.get_current_scope_id()?;
+
+        self.get_interaction_absolute(id)
+    }
+
+    /// Get the element relative to the current scope
+    pub fn get_elem_relative(&self, id: impl Into<Option<UIElementId>>) -> Option<&UIElement> {
+        let id = id.into()?;
+
+        let current_scope_id = self.get_current_scope_id();
+
+        let scoped_id = match current_scope_id {
+            None => id,
+            Some(scope_id) => scope_id.extend(id),
+        };
+
+        self.last_interactive_elems.get(&scoped_id)
+    }
+
+    /// Get interaction of the element relative to the current scope
+    pub fn get_interaction_relative(
+        &self,
+        id: impl Into<Option<UIElementId>>,
+    ) -> Option<&Interaction> {
+        let id = id.into()?;
+
+        let current_scope_id = self.get_current_scope_id();
+
+        let scoped_id = match current_scope_id {
+            None => id,
+            Some(scope_id) => scope_id.extend(id),
+        };
+
+        self.interactions.get(&scoped_id)
+    }
+
+    /// Get the element using aboslute scoped path
+    pub fn get_elem_absolute(&self, id: impl Into<Option<UIElementId>>) -> Option<&UIElement> {
+        let id = id.into()?;
+
+        self.last_interactive_elems.get(&id)
+    }
+
+    /// Get the interaction of the element using aboslute scoped path
+    pub fn get_interaction_absolute(
+        &self,
+        id: impl Into<Option<UIElementId>>,
+    ) -> Option<&Interaction> {
+        let id = id.into()?;
+
+        self.interactions.get(&id)
     }
 
     pub fn start_frame(
@@ -65,7 +129,7 @@ impl UILayouter {
         // setup elem lookup
         self.last_interactive_elems.clear();
         for elem in self.last_elems.iter().cloned() {
-            if let Some(elem_id) = elem.id.clone() {
+            if let Some(elem_id) = elem.scoped_id() {
                 if self.last_interactive_elems.contains_key(&elem_id) {
                     tracing::error!("element id collision for: {}", elem_id);
                 }
@@ -116,7 +180,7 @@ impl UILayouter {
 
             // dont do interaction logic for elenents without id
             // EXCEPT for consuming hover which is done above
-            let Some(last_elem_id) = elem.id.clone() else {
+            let Some(last_elem_id) = elem.scoped_id() else {
                 continue;
             };
 
@@ -225,7 +289,7 @@ impl UILayouter {
     pub fn add_element<R>(
         &mut self,
         element: UIElement,
-        children: impl FnOnce(&mut UILayouter, Option<Interaction>) -> R,
+        children: impl FnOnce(&mut UILayouter, Option<UIElementId>) -> R,
     ) -> UIElementBuildResult<R> {
         //
         // Open element
@@ -240,25 +304,16 @@ impl UILayouter {
             .expect("element stack should not be empty when opening an element");
         elem.parent = parent_index;
 
-        // set closest parent id and update its own id
-        elem.closes_parent_id = self.elems[elem.parent]
-            .id
-            .clone()
-            .or(self.elems[elem.parent].closes_parent_id.clone());
-
-        if let Some(element_id) = &mut elem.id {
-            if let Some(parent) = elem.closes_parent_id.clone() {
-                *element_id = parent.extend(element_id.clone());
-            }
-            // tracing::info!("id: {}", element_id);
-        }
+        // set parent scope id
+        let parent = &self.elems[parent_index];
+        elem.parent_scoped_id = parent.scoped_id();
 
         // add elem to parents child list
         let element_index = self.elems.len();
         self.elems[parent_index].children.push(element_index);
 
         // add elem to state
-        let element_id = elem.id.clone();
+        let elem_id = elem.scoped_id();
         self.elems.push(elem);
         self.element_stack.push(element_index);
 
@@ -266,7 +321,7 @@ impl UILayouter {
         // Handle user callback
         //
 
-        let interaction = element_id.clone().map(|id| {
+        let interaction = elem_id.clone().map(|id| {
             self.interactions.get(&id).cloned().unwrap_or(Interaction {
                 clicked: false,
                 hovered: false,
@@ -277,7 +332,7 @@ impl UILayouter {
                 active_transition: 0.0,
             })
         });
-        let result = children(self, interaction.clone());
+        let result = children(self, elem_id.clone());
 
         //
         // Close element
@@ -288,7 +343,7 @@ impl UILayouter {
             .expect("element stack should never be empty when closing an element");
 
         UIElementBuildResult {
-            id: element_id,
+            id: elem_id,
             result,
             interaction,
         }
