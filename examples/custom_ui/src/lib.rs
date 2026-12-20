@@ -119,22 +119,6 @@ impl Callbacks for App {
             input,
             &mut text_measurer,
             |layouter| {
-                // UIElement::new().with_id("A").build_with_children(
-                //     layouter,
-                //     |layouter, interaction| {
-                //         UIElement::new().build_with_children(layouter, |layouter, interaction| {
-                //             UIElement::new().with_id("C").build_with_children(
-                //                 layouter,
-                //                 |layouter, interaction| {
-                //                     UIElement::new()
-                //                         .with_id("D")
-                //                         .build_with_children(layouter, |layouter, interaction| {});
-                //                 },
-                //             );
-                //         });
-                //     },
-                // );
-
                 UIElement::new()
                     .with_sizing_x(Grow)
                     .with_sizing_y(Fit)
@@ -195,28 +179,28 @@ impl Callbacks for App {
                             self.slider_value = (slider_min + slider_max) * 0.5;
                         };
 
-                        // UIElement::new()
-                        //     .with_id("hover test outside")
-                        //     .with_sizing_x(Fixed(200.0))
-                        //     .with_sizing_y(Fixed(200.0))
-                        //     .with_color(BLUE)
-                        //     .with_hover_color(GREEN)
-                        //     .with_border_radius(10.0)
-                        //     .with_alignment_x(Center)
-                        //     .with_alignment_y(Center)
-                        //     .build_with_children(layouter, |layouter, _| {
-                        //         UIElement::new()
-                        //             .with_id("hover test")
-                        //             .with_sizing_x(Fixed(100.0))
-                        //             .with_sizing_y(Fixed(100.0))
-                        //             .with_color([0.16, 0.17, 0.20, 1.0])
-                        //             .with_hover_color([0.23, 0.27, 0.34, 1.0])
-                        //             .with_active_color([0.30, 0.38, 0.52, 1.0])
-                        //             .with_hover_animation_duration(0.15)
-                        //             .with_active_animation_duration(0.08)
-                        //             .with_border_radius(10.0)
-                        //             .build(layouter);
-                        //     });
+                        UIElement::new()
+                            .with_id("hover test outside")
+                            .with_sizing_x(Fixed(200.0))
+                            .with_sizing_y(Fixed(200.0))
+                            .with_color(BLUE)
+                            .with_hover_color(GREEN)
+                            .with_border_radius(10.0)
+                            .with_alignment_x(Center)
+                            .with_alignment_y(Center)
+                            .build_with_children(layouter, |layouter| {
+                                UIElement::new()
+                                    .with_id("hover test")
+                                    .with_sizing_x(Fixed(100.0))
+                                    .with_sizing_y(Fixed(100.0))
+                                    .with_color([0.16, 0.17, 0.20, 1.0])
+                                    .with_hover_color([0.23, 0.27, 0.34, 1.0])
+                                    .with_active_color([0.30, 0.38, 0.52, 1.0])
+                                    .with_hover_animation_duration(0.15)
+                                    .with_active_animation_duration(0.08)
+                                    .with_border_radius(10.0)
+                                    .build(layouter);
+                            });
                     });
             },
         );

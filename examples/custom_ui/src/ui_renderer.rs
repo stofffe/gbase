@@ -140,10 +140,7 @@ impl UIRenderer {
         for elem in 0..ui_elements.len() {
             let element = &ui_elements[elem];
 
-            let interaction = element
-                .local_id
-                .clone()
-                .and_then(|id| layouter.get_interaction_absolute(id));
+            let interaction = layouter.get_interaction_absolute(element.scoped_id());
 
             let mut background_color = element.background_color;
             if let Some(state) = interaction {

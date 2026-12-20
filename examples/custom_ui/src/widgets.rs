@@ -57,12 +57,6 @@ pub fn slider_advanced(
             let Some(interaction) = layouter.get_interaction_current_scope().cloned() else {
                 return;
             };
-            // let Some(interaction) = layouter
-            //     .get_interaction_absolute(slider_id.clone())
-            //     .cloned()
-            // else {
-            //     return;
-            // };
 
             let slider_width = layouter
                 .get_elem_current_scope()
