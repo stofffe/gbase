@@ -1,6 +1,5 @@
 [] ui 2
     [] interaction
-        [] dont pass interaction in draw with children
         [] text box
         [] floating windows
         [] scrolling
@@ -26,36 +25,11 @@
         [x] alignment
     [x] state persistant state that prunes by checking some frame index
         [x] hover animation
-    [x] rounded borders
-        [x] single value
-        [x] per corner
-        [x] graphics
-        [x] interaction (decided not to)
-    [x] add tests for layout 
-    [x] figure out when to use min/max/preferred/final width
-    [x] test padding
-    [x] alignment
-    [x] apply override in grow/shrink
-    [x] make position pass handle axis 
-    [x] test on override max
-    [x] test on override min
-    [x] grow elements that dont have space to grow but have min size
-    [x] fix shrink to act more like grow
-    [x] make content size and pos act the same (helper or field)
-    [x] draw and draw with children on the builders?
-    [x] use shared function with indexing for x/y, maybe make all fields vectors as well to support this, such as width...
-    [x] add text wrapping stage 
-    [x] add text rending (with kerning)
 
 whatevs
-[x] add option to hide nested handles
-[x] errors in asset tree view
-[x] load time in asset tree view
-[x] combine native and wasm task runners?
 [] preload all boudning boxes? does it matter much?
 [] show settings in debug graph
 [] show box error in debug graph
-[x] special debug feature flags
 [] archandle instead of arc in storage?
 [] cycle detecion
 [] fix clear handle
@@ -76,10 +50,6 @@ whatevs
 [] finish ui
 [] go over pub and pub(crate)
 [] have default clear color if no render commands are sent (stop pink flashing)
-[x] asset loaders fn without settings (default settings)
-[x] move derived asset validation to ext
-[x] manual reloading requires watch, not good
-[x] remove run being async
 [] explore drop on commandencoder to not miss submitting
 [] look into scale factor dpi
 [] feature based derives? #\[cfg_attr = "serde", derive(...)\]
@@ -113,34 +83,10 @@ whatevs
 [] make camera matrices cached
 [] remove unecessary features from crates
 [] have window_event and device_event callbacks which can consume the events
-[x] move collisions to utils?
-[x] make all functions in callback trait required || check which functions are defined and only load those to hot reload
-[x] fix new web build support in examples folder
-[x] put hot reload specific imports behind feature flag
-[x] change all helper/core filesystem loads to load_b/s?
-[x] add view, proj, view_proj + all inverse to camera uniform
-[x] pass new size in resize callback /  remove it completely and only use render::resized(ctx) kinda thing
-[x] remove texture caching
-[x] 2d sphere collision
-[x] sprite transforms
-[x] random wrapper (hash/rand)
-[x] add gamma correction by default?
-[x] hot_reload callback?
-[x] upgrade to wgpu 24
-[x] remove average fps from time module?
-[x] add proper BRDF to pbr
-[x] encase storage buffers instead of bytemuck
-[x] extend camera to support non aspect ratio shapes
-[x] merge update and render callbacks
-[x] add HDR?
-[x] move hot reload dll callback into Callbacks
-[x] fix mesh example
-[x] convert notify to notify debounce for reload
-[x] new glb loader
 [/] catch wgpu panics
-[x] shaders
-[] bindgroups
-[] pipelines
+    [x] shaders
+    [] bindgroups
+    [] pipelines
 ...
 [/] fix logging not working in dlls
 - have to call init logging in hot reload callback
@@ -250,41 +196,11 @@ whatevs
     [/] only create unit shapes and apply transform
         - currently taking radius and stuff into account
 
-[] UI
-    [x] implement axis
-    [x] padding
-    [x] margin
-    [x] gap
-    [x] fit content
-    [x] use width and height for sizing instead?
-    [x] child alignment
-    [x] use pixels instead of [0,1]
-    [x] sliders input boxes
-    [x] text based size 
-    [] padding on textsize?
-    [] solve violations
-    [] text alignment
-    [] bring back UiID
-    [] text input boxes
-    [] number input boxes
-    [] scroll
-    [] 4-way padding/margin?
-    [] min/max size for elements?
-    [] rounded corners
-    [] (){} weird sizes
-
 MPM
-    [x] implement fixed time step
 links
 https://www.sci.utah.edu/publications/Sol2021b/CH0003%20pre-proof-without-videos.pdf
 https://www.math.ucla.edu/~cffjiang/research/mpmcourse/mpmcourse.pdf
 https://nialltl.neocities.org/articles/mpm_guide
-
-[] example template
-    [] toml
-    [] soft link assets
-    [] index
-    [] makefile
 
 Hot reload command:
     nmap <c-p> <cmd>silent exec "! cd examples/FOLDER && make hot_reload_compile"<cr
