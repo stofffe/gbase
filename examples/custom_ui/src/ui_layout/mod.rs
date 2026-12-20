@@ -15,6 +15,7 @@ pub struct UIElement {
     // interaction
     pub id: Option<UIElementId>,
     consume_hot: bool,
+    consume_active: bool,
 
     // general
     content_type: ContentType,
@@ -56,7 +57,8 @@ impl UIElement {
         Self {
             // interaction
             id: None,
-            consume_hot: false,
+            consume_hot: true,
+            consume_active: true,
 
             // general
             content_type: ContentType::Children,
@@ -419,8 +421,13 @@ impl UIElement {
         self
     }
 
-    pub fn with_consume_hot(mut self, ignore_in_input: bool) -> Self {
-        self.consume_hot = ignore_in_input;
+    pub fn with_consume_hot(mut self, consume_hot: bool) -> Self {
+        self.consume_hot = consume_hot;
+        self
+    }
+
+    pub fn with_consume_active(mut self, consume_active: bool) -> Self {
+        self.consume_active = consume_active;
         self
     }
 

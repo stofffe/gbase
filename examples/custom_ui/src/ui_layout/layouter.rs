@@ -1,5 +1,3 @@
-use std::ascii::AsciiExt;
-
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
@@ -20,7 +18,6 @@ pub struct UILayouter {
     interactions: FxHashMap<UIElementId, Interaction>,
     last_elems: Vec<UIElement>,
     last_interactive_elems: FxHashMap<UIElementId, UIElement>,
-    last_active_elem: Option<UIElementId>,
 
     frame_index: u64,
     interaction_state: FxHashMap<UIElementId, InteractionState>,
@@ -40,7 +37,6 @@ impl UILayouter {
                 mouse_left_released: false,
                 dt: 0.0,
             },
-            last_active_elem: None,
             interaction_state: FxHashMap::default(),
             frame_index: 0,
         }
@@ -50,6 +46,7 @@ impl UILayouter {
         self.last_interactive_elems.get(id.as_ref())
     }
 
+    // TODO: maybe dont expose and copy fields to interaction instead?
     pub fn get_interactive_state(&self, id: impl AsRef<UIElementId>) -> Option<&InteractionState> {
         self.interaction_state.get(id.as_ref())
     }
@@ -81,9 +78,11 @@ impl UILayouter {
 
         self.input = input;
 
+        let last_interactions = self.interactions.clone();
         self.interactions.clear();
 
         let mut hot_consumed = false;
+        let mut active_consumed = false;
 
         // iterate reverse bfs to find hot element
         // assumes that later drawn elements are above
@@ -108,8 +107,27 @@ impl UILayouter {
 
             // set hovered and consume hot
             let hovered = !hot_consumed && mouse_inside;
-            if mouse_inside && last_elem.consume_hot {
+            if hovered && last_elem.consume_hot {
                 hot_consumed = true;
+            }
+
+            let mut active = !active_consumed && hovered && self.input.mouse_left_pressed;
+            // ugly but keep hovered state from last frame
+            // might be better to use interaction state here
+            if let Some(interaction) = last_elem
+                .id
+                .clone()
+                .and_then(|id| last_interactions.get(&id))
+            {
+                if interaction.active {
+                    active = true;
+                }
+            }
+            if self.input.mouse_left_released {
+                active = false;
+            }
+            if active && last_elem.consume_active {
+                active_consumed = true;
             }
 
             // dont do interaction logic for elenents without id
@@ -117,12 +135,6 @@ impl UILayouter {
             let Some(last_elem_id) = last_elem.id.clone() else {
                 continue;
             };
-
-            // active
-            if hovered && self.input.mouse_left_pressed {
-                self.last_active_elem = Some(last_elem_id.clone());
-            }
-            let active = self.last_active_elem == Some(last_elem_id.clone());
 
             // pressed
             let pressed = hovered && active && self.input.mouse_left_released;
@@ -171,11 +183,6 @@ impl UILayouter {
                 approach(interaction_state.active, active_target, active_increment);
 
             interaction_state.frame_index = frame_index;
-        }
-
-        // clear active if needed
-        if self.input.mouse_left_released {
-            self.last_active_elem = None;
         }
 
         // update interaction state values

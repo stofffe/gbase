@@ -81,6 +81,7 @@ pub fn slider_advanced(
             handle
                 .with_id(slider_handle_id)
                 .with_consume_hot(false)
+                .with_consume_active(false)
                 .build(layouter);
 
             // update value

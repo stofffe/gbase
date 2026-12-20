@@ -151,6 +151,8 @@ impl Callbacks for App {
                                 .with_sizing_y(Percent(0.75))
                                 .with_sizing_x(Fixed(50.0))
                                 .with_color([0.16, 0.17, 0.20, 1.0])
+                                .with_hover_color([0.23, 1.27, 0.34, 1.0])
+                                .with_active_color([1.30, 0.38, 0.52, 1.0])
                                 .with_border_radius(10.0),
                         );
 
@@ -181,16 +183,27 @@ impl Callbacks for App {
                         };
 
                         UIElement::new()
-                            .with_id("hover test")
-                            .with_sizing_x(Fixed(100.0))
-                            .with_sizing_y(Fixed(100.0))
-                            .with_color([0.16, 0.17, 0.20, 1.0])
-                            .with_hover_color([0.23, 0.27, 0.34, 1.0])
-                            .with_active_color([0.30, 0.38, 0.52, 1.0])
-                            .with_hover_animation_duration(0.15)
-                            .with_active_animation_duration(0.08)
+                            .with_id("hover test outside")
+                            .with_sizing_x(Fixed(200.0))
+                            .with_sizing_y(Fixed(200.0))
+                            .with_color(BLUE)
+                            .with_hover_color(GREEN)
                             .with_border_radius(10.0)
-                            .build(layouter);
+                            .with_alignment_x(Center)
+                            .with_alignment_y(Center)
+                            .build_with_children(layouter, |layouter, _| {
+                                UIElement::new()
+                                    .with_id("hover test")
+                                    .with_sizing_x(Fixed(100.0))
+                                    .with_sizing_y(Fixed(100.0))
+                                    .with_color([0.16, 0.17, 0.20, 1.0])
+                                    .with_hover_color([0.23, 1.27, 0.34, 1.0])
+                                    .with_active_color([1.30, 0.38, 0.52, 1.0])
+                                    .with_hover_animation_duration(0.15)
+                                    .with_active_animation_duration(0.08)
+                                    .with_border_radius(10.0)
+                                    .build(layouter);
+                            });
                     });
             },
         );
