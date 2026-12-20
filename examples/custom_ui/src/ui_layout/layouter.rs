@@ -62,13 +62,19 @@ impl UILayouter {
         // setup input
         self.last_elems = self.elems.clone();
 
+        // setup elem lookup
         self.last_interactive_elems.clear();
         for elem in self.last_elems.iter().cloned() {
             if let Some(elem_id) = elem.id.clone() {
+                if self.last_interactive_elems.contains_key(&elem_id) {
+                    tracing::error!("element id collision for: {}", elem_id);
+                }
+
                 self.last_interactive_elems.insert(elem_id, elem);
             }
         }
 
+        // prune old state
         self.last_interaction_state
             .retain(|_, state| state.frame_index + 1 >= self.frame_index);
 
@@ -156,9 +162,11 @@ impl UILayouter {
                     active_transition: 0.0,
                 });
 
+            // set fixed values
             interaction_state.frame_index = self.frame_index;
             interaction_state.active = active;
 
+            // hover transition
             let hover_target = if hovered { 1.0 } else { 0.0 };
             let hover_increment = self.input.dt / elem.hover_animation_duration;
             let hover_transition = approach(
@@ -168,6 +176,7 @@ impl UILayouter {
             );
             interaction_state.hover_transition = hover_transition;
 
+            // active transition
             let active_target = if active { 1.0 } else { 0.0 };
             let active_increment = self.input.dt / elem.active_animation_duration;
             let active_transition = approach(
@@ -192,8 +201,6 @@ impl UILayouter {
             );
         }
 
-        // update interaction state values
-
         // reset state
         let mut root_elem = UIElement::new();
         root_elem.size[0] = width;
@@ -207,7 +214,7 @@ impl UILayouter {
         // layout
         self.layout_elements(text_measurer);
 
-        // increment frame index used for pruning animation cache
+        // increment frame index used for pruning state cache
         self.frame_index += 1;
     }
 
@@ -243,7 +250,7 @@ impl UILayouter {
             if let Some(parent) = elem.closes_parent_id.clone() {
                 *element_id = parent.extend(element_id.clone());
             }
-            tracing::info!("id: {}", element_id);
+            // tracing::info!("id: {}", element_id);
         }
 
         // add elem to parents child list
