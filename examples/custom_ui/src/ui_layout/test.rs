@@ -5,12 +5,12 @@ use gbase::glam::vec4;
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
-        layouter::{UIInput, UILayouter},
+        layouter::UILayouter,
         Alignment, Axis,
         LayoutDirection::{self, LeftToRight, TopToBottom},
         Padding,
         Sizing::{self, Fit, Fixed, Grow, Percent},
-        TextLayoutResult, TextSizeResult, UIElement,
+        TextLayoutResult, TextSizeResult, UIElement, UIInput,
     },
 };
 
@@ -98,7 +98,7 @@ impl TextMeasurer for TestTextMeasurer {
 
 const DEFAULT_ROOT_WIDTH: f32 = 1000.0;
 const DEFAULT_ROOT_HEIGHT: f32 = 1000.0;
-const DEFAULT_INPUT: UIInput = UIInput::new([0.0, 0.0], false, false);
+const DEFAULT_INPUT: UIInput = UIInput::new(0.0, [0.0, 0.0], false, false);
 
 #[test]
 fn multiple_top_level() {

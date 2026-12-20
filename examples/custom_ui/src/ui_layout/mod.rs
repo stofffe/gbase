@@ -25,6 +25,8 @@ pub struct UIElement {
     min_override: [f32; 2],
     max_override: [f32; 2],
     pub border_radius: BorderRadius, // could add per corner later
+    hover_animation_duration: f32,   // in s
+    active_animation_duration: f32,  // in s
 
     // container
     layout_direction: LayoutDirection,
@@ -73,6 +75,8 @@ impl UIElement {
                 bottom_left: 0.0,
                 bottom_right: 0.0,
             },
+            hover_animation_duration: 0.0,
+            active_animation_duration: 0.0,
 
             // container
             layout_direction: LayoutDirection::LeftToRight,
@@ -171,6 +175,31 @@ impl AsRef<UIElementId> for UIElementId {
 }
 
 #[derive(Debug, Clone)]
+pub struct UIInput {
+    // TODO: handle mouse not on screen
+    dt: f32, // in s
+    mouse_pos: [f32; 2],
+    mouse_left_pressed: bool,
+    mouse_left_released: bool,
+}
+
+impl UIInput {
+    pub const fn new(
+        dt: f32,
+        mouse_pos: [f32; 2],
+        mouse_left_pressed: bool,
+        mouse_left_released: bool,
+    ) -> Self {
+        Self {
+            dt,
+            mouse_pos,
+            mouse_left_pressed,
+            mouse_left_released,
+        }
+    }
+}
+
+#[derive(Clone)]
 pub struct Interaction {
     pub pressed: bool,
     pub hovered: bool,
@@ -181,8 +210,18 @@ pub struct Interaction {
     pub mouse_pos_relative_normalized: [f32; 2],
 }
 
+#[derive(Debug, Clone)]
+pub struct InteractionState {
+    /// Used for pruning old values
+    frame_index: u64,
+
+    pub hovered: f32, // [0,1]
+    pub active: f32,  // [0,1]
+}
+
 #[derive(Clone)]
 pub struct UIElementBuildResult<R> {
+    pub id: Option<UIElementId>,
     pub interaction: Option<Interaction>,
     pub result: R,
 }
@@ -463,6 +502,16 @@ impl UIElement {
 
     pub fn with_border_radius(mut self, border_radius: impl Into<BorderRadius>) -> Self {
         self.border_radius = border_radius.into();
+        self
+    }
+
+    pub fn with_hover_animation_duration(mut self, hover_animation_duration: f32) -> Self {
+        self.hover_animation_duration = hover_animation_duration;
+        self
+    }
+
+    pub fn with_active_animation_duration(mut self, active_animation_duration: f32) -> Self {
+        self.active_animation_duration = active_animation_duration;
         self
     }
 }

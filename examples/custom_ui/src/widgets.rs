@@ -88,6 +88,15 @@ pub fn slider_advanced(
         })
 }
 
-fn remap(value: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f32 {
+pub fn remap(value: f32, in_min: f32, in_max: f32, out_min: f32, out_max: f32) -> f32 {
     out_min + (value - in_min) * (out_max - out_min) / (in_max - in_min)
+}
+
+pub fn approach(from: f32, to: f32, amount: f32) -> f32 {
+    debug_assert!(amount >= 0.0);
+    if to > from {
+        (from + amount).min(to)
+    } else {
+        (from - amount).max(to)
+    }
 }

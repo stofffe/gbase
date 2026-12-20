@@ -1,33 +1,14 @@
+use std::ascii::AsciiExt;
+
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
-        Alignment, Axis, ContentType, Interaction, LayoutDirection, Sizing, TextInfo, UIElement,
-        UIElementBuildResult, UIElementId, ROOT_ELEMENT,
+        Alignment, Axis, ContentType, Interaction, InteractionState, LayoutDirection, Sizing,
+        TextInfo, UIElement, UIElementBuildResult, UIElementId, UIInput, ROOT_ELEMENT,
     },
+    widgets::approach,
 };
 use gbase::rustc_hash::FxHashMap;
-
-#[derive(Debug, Clone)]
-pub struct UIInput {
-    // TODO: handle mouse not on screen
-    mouse_pos: [f32; 2],
-    mouse_left_pressed: bool,
-    mouse_left_released: bool,
-}
-
-impl UIInput {
-    pub const fn new(
-        mouse_pos: [f32; 2],
-        mouse_left_pressed: bool,
-        mouse_left_released: bool,
-    ) -> Self {
-        Self {
-            mouse_pos,
-            mouse_left_pressed,
-            mouse_left_released,
-        }
-    }
-}
 
 pub struct UILayouter {
     // layout
@@ -40,6 +21,9 @@ pub struct UILayouter {
     last_elems: Vec<UIElement>,
     last_interactive_elems: FxHashMap<UIElementId, UIElement>,
     last_active_elem: Option<UIElementId>,
+
+    frame_index: u64,
+    interaction_state: FxHashMap<UIElementId, InteractionState>,
 }
 
 impl UILayouter {
@@ -54,14 +38,24 @@ impl UILayouter {
                 mouse_pos: [0.0, 0.0],
                 mouse_left_pressed: false,
                 mouse_left_released: false,
+                dt: 0.0,
             },
             last_active_elem: None,
+            interaction_state: FxHashMap::default(),
+            frame_index: 0,
         }
     }
 
-    /// Tries to get interactive element from last frame
     pub fn get_interactive_elem(&self, id: impl AsRef<UIElementId>) -> Option<&UIElement> {
         self.last_interactive_elems.get(id.as_ref())
+    }
+
+    pub fn get_interactive_state(&self, id: impl AsRef<UIElementId>) -> Option<&InteractionState> {
+        self.interaction_state.get(id.as_ref())
+    }
+
+    pub fn get_interaction(&self, id: impl AsRef<UIElementId>) -> Option<&Interaction> {
+        self.interactions.get(id.as_ref())
     }
 
     pub fn start_frame(
@@ -74,6 +68,7 @@ impl UILayouter {
     ) {
         // setup input
         self.last_elems = self.elems.clone();
+
         self.last_interactive_elems.clear();
         for elem in self.last_elems.iter().cloned() {
             if let Some(elem_id) = elem.id.clone() {
@@ -81,22 +76,26 @@ impl UILayouter {
             }
         }
 
+        self.interaction_state
+            .retain(|_, state| state.frame_index + 1 >= self.frame_index);
+
         self.input = input;
+
         self.interactions.clear();
 
         let mut hot_consumed = false;
 
         // iterate reverse bfs to find hot element
         // assumes that later drawn elements are above
-        for elem in (1..self.last_elems.len()).rev() {
+        for last_elem_index in (1..self.last_elems.len()).rev() {
             // how to handle getting this info in add element?
             // already laid out since its from last frame
-            let element = &self.last_elems[elem];
+            let last_elem = &self.last_elems[last_elem_index];
 
-            let elem_left = element.pos[0];
-            let elem_right = element.pos[0] + element.size[0];
-            let elem_top = element.pos[1];
-            let elem_bottom = element.pos[1] + element.size[1];
+            let elem_left = last_elem.pos[0];
+            let elem_right = last_elem.pos[0] + last_elem.size[0];
+            let elem_top = last_elem.pos[1];
+            let elem_bottom = last_elem.pos[1] + last_elem.size[1];
 
             // could do more advanced sdf border radius testing but we cant control
             // how renderer renders border and its simpler/faster so keep it rectangular
@@ -109,37 +108,37 @@ impl UILayouter {
 
             // set hovered and consume hot
             let hovered = !hot_consumed && mouse_inside;
-            if mouse_inside && element.consume_hot {
+            if mouse_inside && last_elem.consume_hot {
                 hot_consumed = true;
             }
 
             // dont do interaction logic for elenents without id
             // EXCEPT for consuming hover which is done above
-            let Some(element_id) = element.id.clone() else {
+            let Some(last_elem_id) = last_elem.id.clone() else {
                 continue;
             };
 
             // active
             if hovered && self.input.mouse_left_pressed {
-                self.last_active_elem = Some(element_id.clone());
+                self.last_active_elem = Some(last_elem_id.clone());
             }
-            let active = self.last_active_elem == Some(element_id.clone());
+            let active = self.last_active_elem == Some(last_elem_id.clone());
 
             // pressed
             let pressed = hovered && active && self.input.mouse_left_released;
 
             // mouse pos
             let mouse_pos_relative = [
-                self.input.mouse_pos[0] - element.pos[0],
-                self.input.mouse_pos[1] - element.pos[1],
+                self.input.mouse_pos[0] - last_elem.pos[0],
+                self.input.mouse_pos[1] - last_elem.pos[1],
             ];
             let mouse_pos_relative_normalized = [
-                (mouse_pos_relative[0] / element.size[0]).clamp(0.0, 1.0),
-                (mouse_pos_relative[1] / element.size[1]).clamp(0.0, 1.0),
+                (mouse_pos_relative[0] / last_elem.size[0]).clamp(0.0, 1.0),
+                (mouse_pos_relative[1] / last_elem.size[1]).clamp(0.0, 1.0),
             ];
 
             self.interactions.insert(
-                element_id,
+                last_elem_id.clone(),
                 Interaction {
                     pressed,
                     hovered,
@@ -148,12 +147,38 @@ impl UILayouter {
                     mouse_pos_relative_normalized,
                 },
             );
+
+            // interaction state
+            let frame_index = self.frame_index;
+
+            let interaction_state =
+                self.interaction_state
+                    .entry(last_elem_id)
+                    .or_insert(InteractionState {
+                        frame_index,
+                        hovered: 0.0,
+                        active: 0.0,
+                    });
+
+            let hover_target = if hovered { 1.0 } else { 0.0 };
+            let hover_increment = self.input.dt / last_elem.hover_animation_duration;
+            interaction_state.hovered =
+                approach(interaction_state.hovered, hover_target, hover_increment);
+
+            let active_target = if active { 1.0 } else { 0.0 };
+            let active_increment = self.input.dt / last_elem.active_animation_duration;
+            interaction_state.active =
+                approach(interaction_state.active, active_target, active_increment);
+
+            interaction_state.frame_index = frame_index;
         }
 
         // clear active if needed
         if self.input.mouse_left_released {
             self.last_active_elem = None;
         }
+
+        // update interaction state values
 
         // reset state
         let mut root_elem = UIElement::new();
@@ -167,6 +192,9 @@ impl UILayouter {
 
         // layout
         self.layout_elements(text_measurer);
+
+        // increment frame index used for pruning animation cache
+        self.frame_index += 1;
     }
 
     pub fn elements(&self) -> &[UIElement] {
@@ -224,6 +252,7 @@ impl UILayouter {
             .expect("element stack should never be empty when closing an element");
 
         UIElementBuildResult {
+            id: element_id,
             result,
             interaction,
         }

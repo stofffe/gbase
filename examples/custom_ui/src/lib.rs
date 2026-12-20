@@ -5,11 +5,11 @@ mod widgets;
 use crate::{
     ui_font::{FontTextMeasurer, UIFonts},
     ui_layout::{
-        layouter::{UIInput, UILayouter},
+        layouter::UILayouter,
         Alignment::Center,
         LayoutDirection::{LeftToRight, TopToBottom},
         Sizing::{Fit, Fixed, Grow, Percent},
-        UIElement,
+        UIElement, UIInput,
     },
     ui_renderer::UIRenderer,
     widgets::{slider_advanced, slider_fixed},
@@ -19,7 +19,7 @@ use gbase::{
     glam::{vec4, Vec4},
     input::{self, MouseButton},
     render::{self, SamplerBuilder},
-    tracing, wgpu, CallbackResult, Callbacks, Context,
+    time, tracing, wgpu, CallbackResult, Callbacks, Context,
 };
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
@@ -102,10 +102,11 @@ impl Callbacks for App {
             cache,
         };
 
+        let dt = time::delta_time(ctx);
         let mouse_pos = input::mouse_pos(ctx).to_array();
         let mouse_pressed = input::mouse_button_just_pressed(ctx, MouseButton::Left);
         let mouse_released = input::mouse_button_released(ctx, MouseButton::Left);
-        let input = UIInput::new(mouse_pos, mouse_pressed, mouse_released);
+        let input = UIInput::new(dt, mouse_pos, mouse_pressed, mouse_released);
 
         let slider_min = 100.0;
         let slider_max = 200.0;
@@ -175,6 +176,21 @@ impl Callbacks for App {
                         {
                             self.slider_value = (slider_min + slider_max) * 0.5;
                         };
+
+                        let hover_test = UIElement::new()
+                            .with_sizing_x(Fixed(100.0))
+                            .with_sizing_y(Fixed(100.0))
+                            .with_background_color(GREEN)
+                            .with_id("hover test")
+                            .with_hover_animation_duration(0.5)
+                            .with_active_animation_duration(0.5)
+                            .build(layouter);
+                        if let Some(id) = hover_test.id {
+                            if let Some(state) = layouter.get_interactive_state(id) {
+                                // tracing::info!("hover anim state: {}", state.hovered);
+                                // tracing::info!("active anim state: {}", state.active);
+                            }
+                        }
                     });
             },
         );
