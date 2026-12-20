@@ -214,6 +214,9 @@ pub struct Interaction {
     pub mouse_pos_relative: [f32; 2],
     /// [0,1] clamped between edges
     pub mouse_pos_relative_normalized: [f32; 2],
+
+    pub hover_transition: f32,  // [0,1]
+    pub active_transition: f32, // [0,1]
 }
 
 #[derive(Debug, Clone)]
@@ -221,8 +224,10 @@ pub struct InteractionState {
     /// Used for pruning old values
     frame_index: u64,
 
-    pub hovered: f32, // [0,1]
-    pub active: f32,  // [0,1]
+    pub hover_transition: f32,  // [0,1]
+    pub active_transition: f32, // [0,1]
+
+    pub active: bool,
 }
 
 #[derive(Clone)]

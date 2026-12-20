@@ -140,18 +140,20 @@ impl UIRenderer {
         for elem in 0..ui_elements.len() {
             let element = &ui_elements[elem];
 
-            let state = element
+            let interaction = element
                 .id
                 .clone()
-                .and_then(|id| layouter.get_interactive_state(id));
+                .and_then(|id| layouter.get_interaction(id));
 
             let mut background_color = element.background_color;
-            if let Some(state) = state {
+            if let Some(state) = interaction {
                 if let Some(hover_color) = element.hover_background_color {
-                    background_color = lerp_color(background_color, hover_color, state.hovered);
+                    background_color =
+                        lerp_color(background_color, hover_color, state.hover_transition);
                 }
                 if let Some(active_color) = element.active_background_color {
-                    background_color = lerp_color(background_color, active_color, state.active);
+                    background_color =
+                        lerp_color(background_color, active_color, state.active_transition);
                 }
             }
 

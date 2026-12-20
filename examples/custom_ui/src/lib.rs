@@ -173,7 +173,9 @@ impl Callbacks for App {
                             .with_font_size(24)
                             .with_border_radius(20.0)
                             .with_padding(10.0)
-                            .with_color(GREY)
+                            .with_color([0.16, 0.17, 0.20, 1.0])
+                            .with_hover_color([0.23, 1.27, 0.34, 1.0])
+                            .with_active_color([1.30, 0.38, 0.52, 1.0])
                             .build(layouter)
                             .interaction
                             .expect("element had no interaction")

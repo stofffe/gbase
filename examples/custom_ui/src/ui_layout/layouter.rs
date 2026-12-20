@@ -20,7 +20,7 @@ pub struct UILayouter {
     last_interactive_elems: FxHashMap<UIElementId, UIElement>,
 
     frame_index: u64,
-    interaction_state: FxHashMap<UIElementId, InteractionState>,
+    last_interaction_state: FxHashMap<UIElementId, InteractionState>,
 }
 
 impl UILayouter {
@@ -37,18 +37,13 @@ impl UILayouter {
                 mouse_left_released: false,
                 dt: 0.0,
             },
-            interaction_state: FxHashMap::default(),
+            last_interaction_state: FxHashMap::default(),
             frame_index: 0,
         }
     }
 
-    pub fn get_interactive_elem(&self, id: impl AsRef<UIElementId>) -> Option<&UIElement> {
+    pub fn get_elem(&self, id: impl AsRef<UIElementId>) -> Option<&UIElement> {
         self.last_interactive_elems.get(id.as_ref())
-    }
-
-    // TODO: maybe dont expose and copy fields to interaction instead?
-    pub fn get_interactive_state(&self, id: impl AsRef<UIElementId>) -> Option<&InteractionState> {
-        self.interaction_state.get(id.as_ref())
     }
 
     pub fn get_interaction(&self, id: impl AsRef<UIElementId>) -> Option<&Interaction> {
@@ -73,12 +68,11 @@ impl UILayouter {
             }
         }
 
-        self.interaction_state
+        self.last_interaction_state
             .retain(|_, state| state.frame_index + 1 >= self.frame_index);
 
         self.input = input;
 
-        let last_interactions = self.interactions.clone();
         self.interactions.clear();
 
         let mut hot_consumed = false;
@@ -114,15 +108,16 @@ impl UILayouter {
             let mut active = !active_consumed && hovered && self.input.mouse_left_pressed;
             // ugly but keep hovered state from last frame
             // might be better to use interaction state here
-            if let Some(interaction) = last_elem
+            if let Some(state) = last_elem
                 .id
                 .clone()
-                .and_then(|id| last_interactions.get(&id))
+                .and_then(|id| self.last_interaction_state.get(&id))
             {
-                if interaction.active {
+                if state.active {
                     active = true;
                 }
             }
+
             if self.input.mouse_left_released {
                 active = false;
             }
@@ -149,6 +144,41 @@ impl UILayouter {
                 (mouse_pos_relative[1] / last_elem.size[1]).clamp(0.0, 1.0),
             ];
 
+            // interaction state
+            let frame_index = self.frame_index;
+
+            let interaction_state = self
+                .last_interaction_state
+                .entry(last_elem_id.clone())
+                .or_insert(InteractionState {
+                    frame_index: 0,
+                    active: false,
+                    hover_transition: 0.0,
+                    active_transition: 0.0,
+                });
+
+            interaction_state.frame_index = frame_index;
+            interaction_state.active = active;
+
+            let hover_target = if hovered { 1.0 } else { 0.0 };
+            let hover_increment = self.input.dt / last_elem.hover_animation_duration;
+            let hover_transition = approach(
+                interaction_state.hover_transition,
+                hover_target,
+                hover_increment,
+            );
+            interaction_state.hover_transition = hover_transition;
+
+            let active_target = if active { 1.0 } else { 0.0 };
+            let active_increment = self.input.dt / last_elem.active_animation_duration;
+            let active_transition = approach(
+                interaction_state.active_transition,
+                active_target,
+                active_increment,
+            );
+            interaction_state.active_transition = active_transition;
+
+            // final interaction return value
             self.interactions.insert(
                 last_elem_id.clone(),
                 Interaction {
@@ -157,32 +187,10 @@ impl UILayouter {
                     active,
                     mouse_pos_relative,
                     mouse_pos_relative_normalized,
+                    hover_transition,
+                    active_transition,
                 },
             );
-
-            // interaction state
-            let frame_index = self.frame_index;
-
-            let interaction_state =
-                self.interaction_state
-                    .entry(last_elem_id)
-                    .or_insert(InteractionState {
-                        frame_index,
-                        hovered: 0.0,
-                        active: 0.0,
-                    });
-
-            let hover_target = if hovered { 1.0 } else { 0.0 };
-            let hover_increment = self.input.dt / last_elem.hover_animation_duration;
-            interaction_state.hovered =
-                approach(interaction_state.hovered, hover_target, hover_increment);
-
-            let active_target = if active { 1.0 } else { 0.0 };
-            let active_increment = self.input.dt / last_elem.active_animation_duration;
-            interaction_state.active =
-                approach(interaction_state.active, active_target, active_increment);
-
-            interaction_state.frame_index = frame_index;
         }
 
         // update interaction state values
@@ -246,6 +254,8 @@ impl UILayouter {
                 active: false,
                 mouse_pos_relative: [0.0, 0.0],
                 mouse_pos_relative_normalized: [0.0, 0.0],
+                hover_transition: 0.0,
+                active_transition: 0.0,
             })
         });
         let result = children(self, interaction.clone());
