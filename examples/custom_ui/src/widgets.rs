@@ -100,3 +100,7 @@ pub fn approach(from: f32, to: f32, amount: f32) -> f32 {
         (from - amount).max(to)
     }
 }
+
+pub fn lerp_color(a: [f32; 4], b: [f32; 4], t: f32) -> [f32; 4] {
+    std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t.clamp(0.0, 1.0))
+}

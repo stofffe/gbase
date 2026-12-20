@@ -1,4 +1,7 @@
-use crate::ui_layout::{Axis, UIElement};
+use crate::{
+    ui_layout::{layouter::UILayouter, Axis},
+    widgets::lerp_color,
+};
 use core::f32;
 use gbase::{
     arc::ArcHandleRuntime,
@@ -10,7 +13,7 @@ use gbase::{
     glam::{self, Mat4},
     input,
     render::{self, ArcHandle, ArcShaderModule, BindGroupBindable, RenderRuntime},
-    tracing, wgpu,
+    wgpu,
 };
 use std::{collections::HashMap, hash::Hash, path::PathBuf};
 
@@ -112,9 +115,9 @@ impl UIRenderer {
         &mut self,
         ctx: &mut gbase::Context,
         cache: &mut AssetCache,
+        layouter: &UILayouter,
         view: &wgpu::TextureView,
         view_format: wgpu::TextureFormat,
-        ui_elements: &[UIElement],
     ) {
         let Ok(shader) = cache.get_asset(&self.shader_gpu_handle).cloned() else {
             return;
@@ -128,6 +131,8 @@ impl UIRenderer {
             dbg!(&font_atlas.lookup);
         }
 
+        let ui_elements = layouter.elements();
+
         //
         // convert
         //
@@ -135,13 +140,28 @@ impl UIRenderer {
         for elem in 0..ui_elements.len() {
             let element = &ui_elements[elem];
 
+            let state = element
+                .id
+                .clone()
+                .and_then(|id| layouter.get_interactive_state(id));
+
+            let mut background_color = element.background_color;
+            if let Some(state) = state {
+                if let Some(hover_color) = element.hover_background_color {
+                    background_color = lerp_color(background_color, hover_color, state.hovered);
+                }
+                if let Some(active_color) = element.active_background_color {
+                    background_color = lerp_color(background_color, active_color, state.active);
+                }
+            }
+
             // container
             instances.push(UIElementInstace {
                 element_type: ELEMENT_TYPE_CONTAINER,
 
                 position: [element.pos[0], element.pos[1]],
                 size: [element.size[0], element.size[1]],
-                color: element.background_color,
+                color: background_color,
                 border_radius: [
                     element.border_radius.top_left,
                     element.border_radius.top_right,

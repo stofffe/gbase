@@ -177,20 +177,16 @@ impl Callbacks for App {
                             self.slider_value = (slider_min + slider_max) * 0.5;
                         };
 
-                        let hover_test = UIElement::new()
+                        UIElement::new()
+                            .with_id("hover test")
                             .with_sizing_x(Fixed(100.0))
                             .with_sizing_y(Fixed(100.0))
-                            .with_background_color(GREEN)
-                            .with_id("hover test")
-                            .with_hover_animation_duration(0.5)
-                            .with_active_animation_duration(0.5)
+                            .with_background_color([0.16, 0.17, 0.20, 1.0])
+                            .with_hover_background_color([0.23, 0.27, 0.34, 1.0])
+                            .with_active_background_color([0.30, 0.38, 0.52, 1.0])
+                            .with_hover_animation_duration(0.15)
+                            .with_active_animation_duration(0.08)
                             .build(layouter);
-                        if let Some(id) = hover_test.id {
-                            if let Some(state) = layouter.get_interactive_state(id) {
-                                // tracing::info!("hover anim state: {}", state.hovered);
-                                // tracing::info!("active anim state: {}", state.active);
-                            }
-                        }
                     });
             },
         );
@@ -312,9 +308,9 @@ impl Callbacks for App {
         self.renderer.render(
             ctx,
             cache,
+            &self.layouter,
             screen_view,
             render::surface_format(ctx),
-            self.layouter.elements(),
         );
 
         CallbackResult::Continue

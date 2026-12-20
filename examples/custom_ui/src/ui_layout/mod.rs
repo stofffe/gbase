@@ -13,7 +13,7 @@ const ROOT_ELEMENT: usize = 0;
 #[derive(Debug, Clone)]
 pub struct UIElement {
     // interaction
-    id: Option<UIElementId>,
+    pub id: Option<UIElementId>,
     consume_hot: bool,
 
     // general
@@ -22,6 +22,8 @@ pub struct UIElement {
     alignment: [Alignment; 2],
     padding: Padding,
     pub background_color: [f32; 4],
+    pub hover_background_color: Option<[f32; 4]>,
+    pub active_background_color: Option<[f32; 4]>,
     min_override: [f32; 2],
     max_override: [f32; 2],
     pub border_radius: BorderRadius, // could add per corner later
@@ -67,6 +69,8 @@ impl UIElement {
                 right: 0.0,
             },
             background_color: [0.0, 0.0, 0.0, 1.0],
+            hover_background_color: None,
+            active_background_color: None,
             min_override: [0.0, 0.0],
             max_override: [f32::MAX, f32::MAX],
             border_radius: BorderRadius {
@@ -466,6 +470,22 @@ impl UIElement {
 
     pub fn with_background_color(mut self, background_color: impl Into<[f32; 4]>) -> Self {
         self.background_color = background_color.into();
+        self
+    }
+
+    pub fn with_hover_background_color(
+        mut self,
+        hover_background_color: impl Into<[f32; 4]>,
+    ) -> Self {
+        self.hover_background_color = Some(hover_background_color.into());
+        self
+    }
+
+    pub fn with_active_background_color(
+        mut self,
+        active_background_color: impl Into<[f32; 4]>,
+    ) -> Self {
+        self.active_background_color = Some(active_background_color.into());
         self
     }
 
