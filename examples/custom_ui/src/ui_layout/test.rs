@@ -1027,7 +1027,8 @@ fn text_with_fit() {
     let mut measurer = TestTextMeasurer::new();
     let input = DEFAULT_INPUT;
 
-    let text = "hello duuude";
+    let text_with_space = "hello duuude";
+    let text_without_space = "yooo";
 
     layouter.start_frame(
         DEFAULT_ROOT_WIDTH,
@@ -1039,15 +1040,30 @@ fn text_with_fit() {
             UIElement::new()
                 .with_sizing_x(Fit)
                 .with_sizing_y(Fit)
-                .with_text(text)
+                .with_text(text_with_space)
+                .build(layouter);
+            // 2
+            UIElement::new()
+                .with_sizing_x(Fit)
+                .with_sizing_y(Fit)
+                .with_text(text_without_space)
                 .build(layouter);
         },
     );
 
     let elements = layouter.elements();
 
-    assert_eq!(elements[1].size[0], measurer.char_width * text.len() as f32);
+    assert_eq!(
+        elements[1].size[0],
+        measurer.char_width * text_with_space.len() as f32
+    );
     assert_eq!(elements[1].size[1], measurer.char_height);
+
+    assert_eq!(
+        elements[2].size[0],
+        measurer.char_width * text_without_space.len() as f32
+    );
+    assert_eq!(elements[2].size[1], measurer.char_height);
 }
 
 #[test]

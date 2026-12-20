@@ -127,6 +127,7 @@ impl<'a> TextMeasurer for FontTextMeasurer<'a> {
 
             prev_char = Some(letter);
         }
+        shortest_word = shortest_word.min(current_word_width);
 
         let preferred_width = longest_line.max(x_offset);
         let preferred_height = y_offset + line_height;

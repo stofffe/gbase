@@ -19,7 +19,7 @@ use gbase::{
     glam::{vec4, Vec4},
     input::{self, MouseButton},
     render::{self, SamplerBuilder},
-    time, tracing, wgpu, CallbackResult, Callbacks, Context,
+    time, wgpu, CallbackResult, Callbacks, Context,
 };
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
@@ -124,7 +124,7 @@ impl Callbacks for App {
                     .with_sizing_y(Fit)
                     .with_layout_direction(LeftToRight)
                     .with_child_gap(20.0)
-                    .with_padding(10.0)
+                    .with_padding(30.0)
                     .with_layout_direction(TopToBottom)
                     .build_with_children(layouter, |layouter, _| {
                         slider_fixed(
@@ -158,7 +158,7 @@ impl Callbacks for App {
                         );
 
                         UIElement::new()
-                            .with_sizing_x(Fixed(500.0))
+                            .with_sizing_x(Fit)
                             .with_sizing_y(Fit)
                             .with_text(self.slider_value.to_string())
                             .with_text_color(WHITE)
@@ -167,7 +167,7 @@ impl Callbacks for App {
 
                         if UIElement::new()
                             .with_id("btn")
-                            .with_sizing_x(Fixed(100.0))
+                            .with_sizing_x(Fit)
                             .with_sizing_y(Fit)
                             .with_text("Reset")
                             .with_text_color(WHITE)
