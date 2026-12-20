@@ -211,7 +211,7 @@ impl UIInput {
 
 #[derive(Clone)]
 pub struct Interaction {
-    pub pressed: bool,
+    pub clicked: bool,
     pub hovered: bool,
     pub active: bool,
     /// In pixels, can be negative

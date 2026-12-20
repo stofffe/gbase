@@ -129,7 +129,7 @@ impl UILayouter {
             }
 
             // pressed
-            let pressed = hovered && was_active && self.input.mouse_left_released;
+            let clicked = hovered && was_active && self.input.mouse_left_released;
 
             // mouse pos
             let mouse_pos_relative = [
@@ -179,7 +179,7 @@ impl UILayouter {
             self.interactions.insert(
                 last_elem_id.clone(),
                 Interaction {
-                    pressed,
+                    clicked,
                     hovered,
                     active,
                     mouse_pos_relative,
@@ -246,7 +246,7 @@ impl UILayouter {
 
         let interaction = element_id.clone().map(|id| {
             self.interactions.get(&id).cloned().unwrap_or(Interaction {
-                pressed: false,
+                clicked: false,
                 hovered: false,
                 active: false,
                 mouse_pos_relative: [0.0, 0.0],
