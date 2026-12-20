@@ -6,7 +6,7 @@ use crate::{
     },
     widgets::approach,
 };
-use gbase::rustc_hash::FxHashMap;
+use gbase::{rustc_hash::FxHashMap, tracing};
 
 pub struct UILayouter {
     // layout
@@ -34,6 +34,7 @@ impl UILayouter {
             input: UIInput {
                 mouse_pos: [0.0, 0.0],
                 mouse_left_pressed: false,
+                mouse_left_down: false,
                 mouse_left_released: false,
                 dt: 0.0,
             },
@@ -71,6 +72,8 @@ impl UILayouter {
         self.last_interaction_state
             .retain(|_, state| state.frame_index + 1 >= self.frame_index);
 
+        debug_assert!(!(input.mouse_left_pressed && !input.mouse_left_down)); // pressed --> down
+        debug_assert!(!(input.mouse_left_pressed && input.mouse_left_released)); // pressed !-> release
         self.input = input;
 
         self.interactions.clear();
@@ -80,15 +83,15 @@ impl UILayouter {
 
         // iterate reverse bfs to find hot element
         // assumes that later drawn elements are above
-        for last_elem_index in (1..self.last_elems.len()).rev() {
+        for elem_index in (1..self.last_elems.len()).rev() {
             // how to handle getting this info in add element?
             // already laid out since its from last frame
-            let last_elem = &self.last_elems[last_elem_index];
+            let elem = &self.last_elems[elem_index];
 
-            let elem_left = last_elem.pos[0];
-            let elem_right = last_elem.pos[0] + last_elem.size[0];
-            let elem_top = last_elem.pos[1];
-            let elem_bottom = last_elem.pos[1] + last_elem.size[1];
+            let elem_left = elem.pos[0];
+            let elem_right = elem.pos[0] + elem.size[0];
+            let elem_top = elem.pos[1];
+            let elem_bottom = elem.pos[1] + elem.size[1];
 
             // could do more advanced sdf border radius testing but we cant control
             // how renderer renders border and its simpler/faster so keep it rectangular
@@ -101,47 +104,41 @@ impl UILayouter {
 
             // set hovered and consume hot
             let hovered = !hot_consumed && mouse_inside;
-            if hovered && last_elem.consume_hot {
+            if hovered && elem.consume_hot {
                 hot_consumed = true;
-            }
-
-            let mut active = !active_consumed && hovered && self.input.mouse_left_pressed;
-            // ugly but keep hovered state from last frame
-            // might be better to use interaction state here
-            if let Some(state) = last_elem
-                .id
-                .clone()
-                .and_then(|id| self.last_interaction_state.get(&id))
-            {
-                if state.active {
-                    active = true;
-                }
-            }
-
-            if self.input.mouse_left_released {
-                active = false;
-            }
-            if active && last_elem.consume_active {
-                active_consumed = true;
             }
 
             // dont do interaction logic for elenents without id
             // EXCEPT for consuming hover which is done above
-            let Some(last_elem_id) = last_elem.id.clone() else {
+            let Some(last_elem_id) = elem.id.clone() else {
                 continue;
             };
 
+            // active
+            let just_active = hovered && self.input.mouse_left_pressed;
+            let was_active = self
+                .last_interaction_state
+                .get(&last_elem_id)
+                .map(|state| state.active)
+                .unwrap_or(false);
+
+            let active =
+                !active_consumed && (just_active || was_active) && self.input.mouse_left_down;
+            if active && elem.consume_active {
+                active_consumed = true;
+            }
+
             // pressed
-            let pressed = hovered && active && self.input.mouse_left_released;
+            let pressed = hovered && was_active && self.input.mouse_left_released;
 
             // mouse pos
             let mouse_pos_relative = [
-                self.input.mouse_pos[0] - last_elem.pos[0],
-                self.input.mouse_pos[1] - last_elem.pos[1],
+                self.input.mouse_pos[0] - elem.pos[0],
+                self.input.mouse_pos[1] - elem.pos[1],
             ];
             let mouse_pos_relative_normalized = [
-                (mouse_pos_relative[0] / last_elem.size[0]).clamp(0.0, 1.0),
-                (mouse_pos_relative[1] / last_elem.size[1]).clamp(0.0, 1.0),
+                (mouse_pos_relative[0] / elem.size[0]).clamp(0.0, 1.0),
+                (mouse_pos_relative[1] / elem.size[1]).clamp(0.0, 1.0),
             ];
 
             // interaction state
@@ -161,7 +158,7 @@ impl UILayouter {
             interaction_state.active = active;
 
             let hover_target = if hovered { 1.0 } else { 0.0 };
-            let hover_increment = self.input.dt / last_elem.hover_animation_duration;
+            let hover_increment = self.input.dt / elem.hover_animation_duration;
             let hover_transition = approach(
                 interaction_state.hover_transition,
                 hover_target,
@@ -170,7 +167,7 @@ impl UILayouter {
             interaction_state.hover_transition = hover_transition;
 
             let active_target = if active { 1.0 } else { 0.0 };
-            let active_increment = self.input.dt / last_elem.active_animation_duration;
+            let active_increment = self.input.dt / elem.active_animation_duration;
             let active_transition = approach(
                 interaction_state.active_transition,
                 active_target,

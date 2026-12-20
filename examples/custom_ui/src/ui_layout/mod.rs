@@ -16,6 +16,7 @@ pub struct UIElement {
     pub id: Option<UIElementId>,
     consume_hot: bool,
     consume_active: bool,
+    // inherit hot/active?
 
     // general
     content_type: ContentType,
@@ -186,6 +187,7 @@ pub struct UIInput {
     dt: f32, // in s
     mouse_pos: [f32; 2],
     mouse_left_pressed: bool,
+    mouse_left_down: bool,
     mouse_left_released: bool,
 }
 
@@ -194,12 +196,14 @@ impl UIInput {
         dt: f32,
         mouse_pos: [f32; 2],
         mouse_left_pressed: bool,
+        mouse_left_down: bool,
         mouse_left_released: bool,
     ) -> Self {
         Self {
             dt,
             mouse_pos,
             mouse_left_pressed,
+            mouse_left_down,
             mouse_left_released,
         }
     }

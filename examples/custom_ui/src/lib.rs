@@ -105,8 +105,9 @@ impl Callbacks for App {
         let dt = time::delta_time(ctx);
         let mouse_pos = input::mouse_pos(ctx).to_array();
         let mouse_pressed = input::mouse_button_just_pressed(ctx, MouseButton::Left);
+        let mouse_down = input::mouse_button_pressed(ctx, MouseButton::Left);
         let mouse_released = input::mouse_button_released(ctx, MouseButton::Left);
-        let input = UIInput::new(dt, mouse_pos, mouse_pressed, mouse_released);
+        let input = UIInput::new(dt, mouse_pos, mouse_pressed, mouse_down, mouse_released);
 
         let slider_min = 100.0;
         let slider_max = 200.0;
