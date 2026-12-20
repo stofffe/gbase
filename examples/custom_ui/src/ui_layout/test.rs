@@ -2484,13 +2484,13 @@ fn navbar_sidebar_statusbar() {
                     UIElement::new()
                         .with_sizing_x(Sizing::Grow)
                         .with_sizing_y(Sizing::Fit)
-                        .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                        .with_color(vec4(0.2, 0.2, 0.2, 1.0))
                         .build_with_children(layouter, |layouter, _interaction| {
                             // 3
                             UIElement::new()
                                 .with_sizing_x(Sizing::Fixed(100.0))
                                 .with_sizing_y(Sizing::Fixed(100.0))
-                                .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                                .with_color(vec4(1.0, 1.0, 1.0, 1.0))
                                 .build(layouter);
                             // 4
 
@@ -2499,13 +2499,13 @@ fn navbar_sidebar_statusbar() {
                             UIElement::new()
                                 .with_sizing_x(Sizing::Fixed(100.0))
                                 .with_sizing_y(Sizing::Fixed(100.0))
-                                .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                                .with_color(vec4(1.0, 1.0, 1.0, 1.0))
                                 .build(layouter);
                             // 6
                             UIElement::new()
                                 .with_sizing_x(Sizing::Fixed(100.0))
                                 .with_sizing_y(Sizing::Fixed(100.0))
-                                .with_background_color(vec4(1.0, 1.0, 1.0, 1.0))
+                                .with_color(vec4(1.0, 1.0, 1.0, 1.0))
                                 .build(layouter);
                         });
 
@@ -2513,13 +2513,13 @@ fn navbar_sidebar_statusbar() {
                     UIElement::new()
                         .with_sizing_x(Sizing::Grow)
                         .with_sizing_y(Sizing::Grow)
-                        .with_background_color(vec4(0.1, 0.1, 0.1, 1.0))
+                        .with_color(vec4(0.1, 0.1, 0.1, 1.0))
                         .build_with_children(layouter, |layouter, _interaction| {
                             // 8
                             UIElement::new()
                                 .with_sizing_x(Sizing::Percent(0.2))
                                 .with_sizing_y(Sizing::Grow)
-                                .with_background_color(vec4(0.6, 0.6, 0.6, 1.0))
+                                .with_color(vec4(0.6, 0.6, 0.6, 1.0))
                                 .build(layouter);
                             // 9
                             UIElement::new()
@@ -2532,13 +2532,13 @@ fn navbar_sidebar_statusbar() {
                     UIElement::new()
                         .with_sizing_x(Sizing::Grow)
                         .with_sizing_y(Sizing::Fit)
-                        .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                        .with_color(vec4(0.2, 0.2, 0.2, 1.0))
                         .build_with_children(layouter, |layouter, _interaction| {
                             // 11
                             UIElement::new()
                                 .with_sizing_x(Sizing::Fixed(100.0))
                                 .with_sizing_y(Sizing::Fixed(100.0))
-                                .with_background_color(vec4(0.2, 0.2, 0.2, 1.0))
+                                .with_color(vec4(0.2, 0.2, 0.2, 1.0))
                                 .build(layouter);
                         });
                 });

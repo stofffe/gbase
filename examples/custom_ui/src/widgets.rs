@@ -24,12 +24,12 @@ pub fn slider_fixed(
             .with_sizing_x(Fixed(300.0))
             .with_sizing_y(Fixed(50.0))
             .with_id("slider")
-            .with_background_color(GREY)
+            .with_color(GREY)
             .with_border_radius(5.0),
         UIElement::new()
             .with_sizing_y(Grow)
             .with_sizing_x(Fixed(20.0))
-            .with_background_color(BLUE)
+            .with_color(BLUE)
             .with_border_radius(4.0)
             .with_consume_hot(true),
     )

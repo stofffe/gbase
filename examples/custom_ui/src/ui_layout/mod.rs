@@ -468,23 +468,17 @@ impl UIElement {
         self
     }
 
-    pub fn with_background_color(mut self, background_color: impl Into<[f32; 4]>) -> Self {
+    pub fn with_color(mut self, background_color: impl Into<[f32; 4]>) -> Self {
         self.background_color = background_color.into();
         self
     }
 
-    pub fn with_hover_background_color(
-        mut self,
-        hover_background_color: impl Into<[f32; 4]>,
-    ) -> Self {
+    pub fn with_hover_color(mut self, hover_background_color: impl Into<[f32; 4]>) -> Self {
         self.hover_background_color = Some(hover_background_color.into());
         self
     }
 
-    pub fn with_active_background_color(
-        mut self,
-        active_background_color: impl Into<[f32; 4]>,
-    ) -> Self {
+    pub fn with_active_color(mut self, active_background_color: impl Into<[f32; 4]>) -> Self {
         self.active_background_color = Some(active_background_color.into());
         self
     }

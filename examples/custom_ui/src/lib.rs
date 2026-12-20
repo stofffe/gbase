@@ -123,6 +123,7 @@ impl Callbacks for App {
                     .with_sizing_y(Fit)
                     .with_layout_direction(LeftToRight)
                     .with_child_gap(20.0)
+                    .with_padding(10.0)
                     .with_layout_direction(TopToBottom)
                     .build_with_children(layouter, |layouter, _| {
                         slider_fixed(
@@ -138,16 +139,18 @@ impl Callbacks for App {
                             slider_min,
                             slider_max,
                             &mut self.slider_value,
+                            // container
                             UIElement::new()
                                 .with_sizing_x(Grow)
                                 .with_sizing_y(Fixed(50.0))
-                                .with_background_color(GREY)
+                                .with_color(GREY)
                                 .with_alignment_y(Center)
                                 .with_border_radius(5.0),
+                            // handle
                             UIElement::new()
                                 .with_sizing_y(Percent(0.75))
                                 .with_sizing_x(Fixed(50.0))
-                                .with_background_color(BLACK)
+                                .with_color([0.16, 0.17, 0.20, 1.0])
                                 .with_border_radius(10.0),
                         );
 
@@ -168,7 +171,7 @@ impl Callbacks for App {
                             .with_font_size(24)
                             .with_border_radius(20.0)
                             .with_padding(10.0)
-                            .with_background_color(GREY)
+                            .with_color(GREY)
                             .build(layouter)
                             .interaction
                             .expect("element had no interaction")
@@ -181,11 +184,12 @@ impl Callbacks for App {
                             .with_id("hover test")
                             .with_sizing_x(Fixed(100.0))
                             .with_sizing_y(Fixed(100.0))
-                            .with_background_color([0.16, 0.17, 0.20, 1.0])
-                            .with_hover_background_color([0.23, 0.27, 0.34, 1.0])
-                            .with_active_background_color([0.30, 0.38, 0.52, 1.0])
+                            .with_color([0.16, 0.17, 0.20, 1.0])
+                            .with_hover_color([0.23, 0.27, 0.34, 1.0])
+                            .with_active_color([0.30, 0.38, 0.52, 1.0])
                             .with_hover_animation_duration(0.15)
                             .with_active_animation_duration(0.08)
+                            .with_border_radius(10.0)
                             .build(layouter);
                     });
             },
