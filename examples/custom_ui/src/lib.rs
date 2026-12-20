@@ -146,16 +146,14 @@ impl Callbacks for App {
                                 .with_sizing_y(Fixed(50.0))
                                 .with_color(GREY)
                                 .with_alignment_y(Center)
-                                .with_hover_color([0.23, 0.27, 0.34, 1.0])
-                                .with_active_color([0.30, 0.38, 0.52, 1.0])
                                 .with_border_radius(5.0),
                             // handle
                             UIElement::new()
                                 .with_sizing_y(Percent(0.75))
                                 .with_sizing_x(Fixed(50.0))
                                 .with_color([0.16, 0.17, 0.20, 1.0])
-                                .with_hover_color(GREEN)
-                                .with_active_color(RED)
+                                .with_hover_color([0.23, 0.27, 0.34, 1.0])
+                                .with_active_color([0.30, 0.38, 0.52, 1.0])
                                 .with_border_radius(10.0),
                         );
 

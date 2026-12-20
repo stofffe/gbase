@@ -7,6 +7,8 @@
         [] floating windows
         [] scrolling
         [] inherit hot/active
+        [] rename hot to hovered?
+        [] unit test interaction
     [] evaluate builder vs element (interaction?)
     [] swapping fonts?
     [] layout

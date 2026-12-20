@@ -141,9 +141,11 @@ impl UILayouter {
                 (mouse_pos_relative[1] / elem.size[1]).clamp(0.0, 1.0),
             ];
 
-            // interaction state
-            let frame_index = self.frame_index;
+            // apply overrides from user code
+            let hovered = elem.override_hover.unwrap_or(hovered);
+            let active = elem.override_active.unwrap_or(active);
 
+            // interaction state
             let interaction_state = self
                 .last_interaction_state
                 .entry(last_elem_id.clone())
@@ -154,7 +156,7 @@ impl UILayouter {
                     active_transition: 0.0,
                 });
 
-            interaction_state.frame_index = frame_index;
+            interaction_state.frame_index = self.frame_index;
             interaction_state.active = active;
 
             let hover_target = if hovered { 1.0 } else { 0.0 };

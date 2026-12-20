@@ -16,6 +16,8 @@ pub struct UIElement {
     pub id: Option<UIElementId>,
     consume_hot: bool,
     consume_active: bool,
+    override_hover: Option<bool>,
+    override_active: Option<bool>,
     // inherit hot/active?
 
     // general
@@ -60,6 +62,8 @@ impl UIElement {
             id: None,
             consume_hot: true,
             consume_active: true,
+            override_hover: None,
+            override_active: None,
 
             // general
             content_type: ContentType::Children,
@@ -437,6 +441,16 @@ impl UIElement {
 
     pub fn with_consume_active(mut self, consume_active: bool) -> Self {
         self.consume_active = consume_active;
+        self
+    }
+
+    pub fn with_override_hot(mut self, override_hot: bool) -> Self {
+        self.override_hover = Some(override_hot);
+        self
+    }
+
+    pub fn with_override_active(mut self, override_active: bool) -> Self {
+        self.override_active = Some(override_active);
         self
     }
 
