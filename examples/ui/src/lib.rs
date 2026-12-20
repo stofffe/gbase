@@ -33,7 +33,7 @@ impl Callbacks for App {
     }
 
     #[no_mangle]
-    fn render(&mut self, ctx: &mut Context,cache: &mut gbase::asset::AssetCache, screen_view: &wgpu::TextureView) -> CallbackResult {
+    fn render(&mut self, ctx: &mut Context, cache: &mut gbase::asset::AssetCache, screen_view: &wgpu::TextureView) -> CallbackResult {
         if input::key_just_pressed(ctx, input::KeyCode::KeyR) {
             render::clear_cache(ctx);
             *self = Self::new(ctx, cache);

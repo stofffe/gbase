@@ -14,6 +14,7 @@ const ROOT_ELEMENT: usize = 0;
 pub struct UIElement {
     // interaction
     pub id: Option<UIElementId>,
+    closes_parent_id: Option<UIElementId>,
     consume_hot: bool,
     consume_active: bool,
     override_hover: Option<bool>,
@@ -60,6 +61,7 @@ impl UIElement {
         Self {
             // interaction
             id: None,
+            closes_parent_id: None,
             consume_hot: true,
             consume_active: true,
             override_hover: None,
@@ -153,7 +155,7 @@ impl UIElement {
     }
 }
 
-// TODO: use static str?
+// TODO: should probably be a u64/u128 that hashes each step of the way
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct UIElementId(String);
 
@@ -168,8 +170,8 @@ impl UIElementId {
         Self(id.into())
     }
 
-    pub fn extend(&self, id: &str) -> UIElementId {
-        UIElementId::new(format!("{}{}", self.0, id))
+    pub fn extend(&self, id: impl Into<UIElementId>) -> UIElementId {
+        UIElementId::new(format!("{}->{}", self.0, id.into().0))
     }
 }
 

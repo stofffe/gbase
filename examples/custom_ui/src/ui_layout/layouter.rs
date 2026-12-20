@@ -224,22 +224,35 @@ impl UILayouter {
         // Open element
         //
 
-        let mut element = element;
-        let element_id = element.id.clone();
+        let mut elem = element;
 
         // set parent
         let parent_index = *self
             .element_stack
             .last()
             .expect("element stack should not be empty when opening an element");
-        element.parent = parent_index;
+        elem.parent = parent_index;
+
+        // set closest parent id and update its own id
+        elem.closes_parent_id = self.elems[elem.parent]
+            .id
+            .clone()
+            .or(self.elems[elem.parent].closes_parent_id.clone());
+
+        if let Some(element_id) = &mut elem.id {
+            if let Some(parent) = elem.closes_parent_id.clone() {
+                *element_id = parent.extend(element_id.clone());
+            }
+            tracing::info!("id: {}", element_id);
+        }
 
         // add elem to parents child list
         let element_index = self.elems.len();
         self.elems[parent_index].children.push(element_index);
 
         // add elem to state
-        self.elems.push(element);
+        let element_id = elem.id.clone();
+        self.elems.push(elem);
         self.element_stack.push(element_index);
 
         //

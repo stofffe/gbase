@@ -1,14 +1,15 @@
 [] ui 2
     [] interaction
-        [] id collisions
-        [x] button
-        [x] slider
+        [] dont pass interaction in draw with children
         [] text box
         [] floating windows
         [] scrolling
-        [] inherit hot/active
         [] rename hot to hovered?
         [] unit test interaction
+        [x] id collisions
+        [x] button
+        [x] slider
+        [x] override hot/active
     [] evaluate builder vs element (interaction?)
     [] swapping fonts?
     [] layout

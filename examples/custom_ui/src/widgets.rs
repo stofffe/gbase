@@ -9,14 +9,12 @@ use crate::{
 
 pub fn slider_fixed(
     layouter: &mut UILayouter,
-    id: impl Into<UIElementId>,
     min: f32,
     max: f32,
     value: &mut f32,
 ) -> UIElementBuildResult<()> {
     slider_advanced(
         layouter,
-        id,
         min,
         max,
         value,
@@ -37,16 +35,14 @@ pub fn slider_fixed(
 
 pub fn slider_advanced(
     layouter: &mut UILayouter,
-    id: impl Into<UIElementId>,
     min: f32,
     max: f32,
     value: &mut f32,
     container: UIElement,
     handle: UIElement,
 ) -> UIElementBuildResult<()> {
-    let id = id.into();
-    let slider_container_id = id.clone().extend("_slider_container");
-    let slider_handle_id = id.extend("_slider_handle");
+    let slider_container_id = container.id.clone().unwrap_or(UIElementId::new("slider"));
+    let slider_handle_id = handle.id.clone().unwrap_or(UIElementId::new("handle"));
 
     let mut normalized_value = (*value - min) / (max - min);
     container
