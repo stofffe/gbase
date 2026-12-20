@@ -289,7 +289,7 @@ impl UILayouter {
     pub fn add_element<R>(
         &mut self,
         element: UIElement,
-        children: impl FnOnce(&mut UILayouter, Option<UIElementId>) -> R,
+        children: impl FnOnce(&mut UILayouter) -> R,
     ) -> UIElementBuildResult<R> {
         //
         // Open element
@@ -332,7 +332,7 @@ impl UILayouter {
                 active_transition: 0.0,
             })
         });
-        let result = children(self, elem_id.clone());
+        let result = children(self);
 
         //
         // Close element

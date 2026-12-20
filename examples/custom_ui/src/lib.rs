@@ -142,7 +142,7 @@ impl Callbacks for App {
                     .with_child_gap(20.0)
                     .with_padding(30.0)
                     .with_layout_direction(TopToBottom)
-                    .build_with_children(layouter, |layouter, _| {
+                    .build_with_children(layouter, |layouter| {
                         slider_fixed(layouter, slider_min, slider_max, &mut self.slider_value);
                         slider_advanced(
                             layouter,

@@ -124,13 +124,13 @@ impl UIElement {
     pub fn build_with_children<R>(
         self,
         layouter: &mut UILayouter,
-        children: impl FnOnce(&mut UILayouter, Option<UIElementId>) -> R,
+        children: impl FnOnce(&mut UILayouter) -> R,
     ) -> UIElementBuildResult<R> {
         layouter.add_element(self, children)
     }
 
     pub fn build(self, layouter: &mut UILayouter) -> UIElementBuildResult<()> {
-        layouter.add_element(self, |_, _| {})
+        layouter.add_element(self, |_| {})
     }
 
     //

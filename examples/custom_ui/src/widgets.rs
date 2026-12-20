@@ -53,7 +53,7 @@ pub fn slider_advanced(
     let mut normalized_value = (*value - min) / (max - min);
     container
         .with_id(slider_container_id.clone())
-        .build_with_children(layouter, |layouter, slider_id| {
+        .build_with_children(layouter, |layouter| {
             let Some(interaction) = layouter.get_interaction_current_scope().cloned() else {
                 return;
             };
