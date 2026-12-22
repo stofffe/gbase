@@ -9,7 +9,7 @@ use crate::{
         Alignment::Center,
         LayoutDirection::{LeftToRight, TopToBottom},
         Sizing::{Fit, Fixed, Grow, Percent},
-        UIElement, UIElementId, UIInput,
+        UIElement, UIElementId, UIInput, UIInputEvent,
     },
     ui_renderer::UIRenderer,
     widgets::{slider_advanced, slider_fixed},
@@ -104,12 +104,24 @@ impl Callbacks for App {
             cache,
         };
 
+        // input
         let dt = time::delta_time(ctx);
-        let mouse_pos = input::mouse_pos(ctx).to_array();
-        let mouse_pressed = input::mouse_button_just_pressed(ctx, MouseButton::Left);
-        let mouse_down = input::mouse_button_pressed(ctx, MouseButton::Left);
-        let mouse_released = input::mouse_button_released(ctx, MouseButton::Left);
-        let input = UIInput::new(dt, mouse_pos, mouse_pressed, mouse_down, mouse_released);
+        let mut input_events = Vec::new();
+        input_events.push(UIInputEvent::PointerMoved {
+            position: input::mouse_pos(ctx).to_array(),
+        });
+        if input::mouse_button_just_pressed(ctx, MouseButton::Left) {
+            input_events.push(UIInputEvent::PointerPressed {
+                button: ui_layout::PointerButton::Primary,
+            });
+        }
+        if input::mouse_button_released(ctx, MouseButton::Left) {
+            input_events.push(UIInputEvent::PointerReleased {
+                button: ui_layout::PointerButton::Primary,
+            });
+        }
+
+        let input = UIInput::new(dt, input_events);
 
         let slider_min = 100.0;
         let slider_max = 200.0;

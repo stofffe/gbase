@@ -1,8 +1,9 @@
 use crate::{
     ui_font::TextMeasurer,
     ui_layout::{
-        Alignment, Axis, ContentType, Interaction, InteractionState, LayoutDirection, Sizing,
-        TextInfo, UIElement, UIElementBuildResult, UIElementId, UIInput, ROOT_ELEMENT,
+        Alignment, Axis, ContentType, Interaction, InteractionState, LayoutDirection,
+        PointerButton, Sizing, TextInfo, UIElement, UIElementBuildResult, UIElementId, UIInput,
+        UIInputEvent, UIInputState, ROOT_ELEMENT,
     },
     widgets::approach,
 };
@@ -14,7 +15,8 @@ pub struct UILayouter {
     element_stack: Vec<usize>,
 
     // input/interaction
-    input: UIInput,
+    input_state: UIInputState,
+
     interactions: FxHashMap<UIElementId, Interaction>,
     last_elems: Vec<UIElement>,
     last_interactive_elems: FxHashMap<UIElementId, UIElement>,
@@ -33,12 +35,12 @@ impl UILayouter {
             last_elems: Vec::new(),
             last_interactive_elems: FxHashMap::default(),
             interactions: FxHashMap::default(),
-            input: UIInput {
-                mouse_pos: [0.0, 0.0],
-                mouse_left_pressed: false,
-                mouse_left_down: false,
-                mouse_left_released: false,
-                dt: 0.0,
+            input_state: UIInputState {
+                delta_time: 0.0,
+                pointer_pos: [0.0, 0.0],
+                pointer_pressed: false,
+                pointer_down: false,
+                pointer_released: false,
             },
             last_interaction_state: FxHashMap::default(),
             frame_index: 0,
@@ -145,11 +147,39 @@ impl UILayouter {
         self.last_interaction_state
             .retain(|_, state| state.frame_index + 1 >= self.frame_index);
 
-        debug_assert!(!(input.mouse_left_pressed && !input.mouse_left_down)); // pressed --> down
-        debug_assert!(!(input.mouse_left_pressed && input.mouse_left_released)); // pressed !-> release
-        self.input = input;
-
+        // clear last frames interactions
         self.interactions.clear();
+
+        // transfer input to input state
+        self.input_state.delta_time = input.dt;
+
+        self.input_state.pointer_pressed = false;
+        self.input_state.pointer_released = false;
+
+        for input_event in input.events {
+            match input_event {
+                UIInputEvent::PointerMoved { position } => {
+                    self.input_state.pointer_pos = position;
+                }
+                UIInputEvent::PointerPressed { button } => {
+                    if let PointerButton::Primary = button {
+                        self.input_state.pointer_pressed = true;
+                    }
+                }
+                UIInputEvent::PointerReleased { button } => {
+                    if let PointerButton::Primary = button {
+                        self.input_state.pointer_released = true;
+                    }
+                }
+            }
+        }
+
+        // update pointer down if needed
+        if self.input_state.pointer_released {
+            self.input_state.pointer_down = false;
+        } else if self.input_state.pointer_pressed {
+            self.input_state.pointer_down = true;
+        }
 
         let mut hot_consumed = false;
         let mut active_consumed = false;
@@ -169,8 +199,8 @@ impl UILayouter {
 
             // could do more advanced sdf border radius testing but we cant control
             // how renderer renders border and its simpler/faster so keep it rectangular
-            let mouse_x = self.input.mouse_pos[0];
-            let mouse_y = self.input.mouse_pos[1];
+            let mouse_x = self.input_state.pointer_pos[0];
+            let mouse_y = self.input_state.pointer_pos[1];
             let mouse_inside = mouse_x >= elem_left
                 && mouse_x <= elem_right
                 && mouse_y >= elem_top
@@ -189,7 +219,7 @@ impl UILayouter {
             };
 
             // active
-            let just_active = hovered && self.input.mouse_left_pressed;
+            let just_active = hovered && self.input_state.pointer_pressed;
             let was_active = self
                 .last_interaction_state
                 .get(&elem_id)
@@ -197,13 +227,13 @@ impl UILayouter {
                 .unwrap_or(false);
 
             let active =
-                !active_consumed && (just_active || was_active) && self.input.mouse_left_down;
+                !active_consumed && (just_active || was_active) && self.input_state.pointer_down;
             if active && elem.consume_active {
                 active_consumed = true;
             }
 
             // pressed
-            let clicked = hovered && was_active && self.input.mouse_left_released;
+            let clicked = hovered && was_active && self.input_state.pointer_released;
 
             // focused
             if !focus_consumed && clicked {
@@ -215,8 +245,8 @@ impl UILayouter {
 
             // mouse pos
             let mouse_pos_relative = [
-                self.input.mouse_pos[0] - elem.pos[0],
-                self.input.mouse_pos[1] - elem.pos[1],
+                self.input_state.pointer_pos[0] - elem.pos[0],
+                self.input_state.pointer_pos[1] - elem.pos[1],
             ];
             let mouse_pos_relative_normalized = [
                 (mouse_pos_relative[0] / elem.size[0]).clamp(0.0, 1.0),
@@ -244,7 +274,7 @@ impl UILayouter {
 
             // hover transition
             let hover_target = if hovered { 1.0 } else { 0.0 };
-            let hover_increment = self.input.dt / elem.hover_animation_duration;
+            let hover_increment = self.input_state.delta_time / elem.hover_animation_duration;
             let hover_transition = approach(
                 interaction_state.hover_transition,
                 hover_target,
@@ -254,7 +284,7 @@ impl UILayouter {
 
             // active transition
             let active_target = if active { 1.0 } else { 0.0 };
-            let active_increment = self.input.dt / elem.active_animation_duration;
+            let active_increment = self.input_state.delta_time / elem.active_animation_duration;
             let active_transition = approach(
                 interaction_state.active_transition,
                 active_target,
@@ -279,7 +309,7 @@ impl UILayouter {
         }
 
         // clear focus if needed
-        if !focus_consumed && self.input.mouse_left_released {
+        if !focus_consumed && self.input_state.pointer_released {
             self.focused_elem = None;
         }
 

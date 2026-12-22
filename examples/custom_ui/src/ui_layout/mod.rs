@@ -6,6 +6,8 @@ mod test;
 
 use std::{f32, fmt::Display};
 
+use gbase::egui::ahash::HashSet;
+
 use crate::ui_layout::layouter::UILayouter;
 
 const ROOT_ELEMENT: usize = 0;
@@ -198,31 +200,41 @@ impl AsRef<UIElementId> for UIElementId {
 }
 
 #[derive(Debug, Clone)]
+pub enum PointerButton {
+    Primary,
+    Secondary,
+}
+
+#[derive(Debug, Clone)]
+pub enum UIInputEvent {
+    PointerMoved { position: [f32; 2] },
+    PointerPressed { button: PointerButton },
+    PointerReleased { button: PointerButton },
+}
+
+#[derive(Debug, Clone)]
 pub struct UIInput {
     // TODO: handle mouse not on screen
     dt: f32, // in s
-    mouse_pos: [f32; 2],
-    mouse_left_pressed: bool,
-    mouse_left_down: bool,
-    mouse_left_released: bool,
+
+    events: Vec<UIInputEvent>,
 }
 
 impl UIInput {
-    pub const fn new(
-        dt: f32,
-        mouse_pos: [f32; 2],
-        mouse_left_pressed: bool,
-        mouse_left_down: bool,
-        mouse_left_released: bool,
-    ) -> Self {
-        Self {
-            dt,
-            mouse_pos,
-            mouse_left_pressed,
-            mouse_left_down,
-            mouse_left_released,
-        }
+    pub const fn new(dt: f32, events: Vec<UIInputEvent>) -> Self {
+        Self { dt, events }
     }
+}
+
+pub struct UIInputState {
+    delta_time: f32,
+
+    pointer_pos: [f32; 2],
+
+    // TODO: use double hashsets
+    pointer_pressed: bool,
+    pointer_down: bool,
+    pointer_released: bool,
 }
 
 #[derive(Clone)]

@@ -98,7 +98,7 @@ impl TextMeasurer for TestTextMeasurer {
 
 const DEFAULT_ROOT_WIDTH: f32 = 1000.0;
 const DEFAULT_ROOT_HEIGHT: f32 = 1000.0;
-const DEFAULT_INPUT: UIInput = UIInput::new(0.0, [0.0, 0.0], false, false, false);
+const DEFAULT_INPUT: UIInput = UIInput::new(0.0, Vec::new());
 
 #[test]
 fn multiple_top_level() {

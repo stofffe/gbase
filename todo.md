@@ -1,6 +1,9 @@
 [] ui 2
+    [] input
+        [] handle all mouse buttons, maybe use double hashset
     [] interaction
         [] text box
+            [] add focused elements
         [] floating windows
         [] scrolling
         [] rename hot to hovered?
