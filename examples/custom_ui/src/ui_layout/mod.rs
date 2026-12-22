@@ -230,6 +230,7 @@ pub struct Interaction {
     pub clicked: bool,
     pub hovered: bool,
     pub active: bool,
+    pub focused: bool,
     /// In pixels, can be negative
     pub mouse_pos_relative: [f32; 2],
     /// [0,1] clamped between edges

@@ -21,6 +21,8 @@ pub struct UILayouter {
 
     frame_index: u64,
     last_interaction_state: FxHashMap<UIElementId, InteractionState>,
+
+    focused_elem: Option<UIElementId>,
 }
 
 impl UILayouter {
@@ -40,6 +42,7 @@ impl UILayouter {
             },
             last_interaction_state: FxHashMap::default(),
             frame_index: 0,
+            focused_elem: None,
         }
     }
 
@@ -150,6 +153,7 @@ impl UILayouter {
 
         let mut hot_consumed = false;
         let mut active_consumed = false;
+        let mut focus_consumed = false;
 
         // iterate reverse bfs to find hot element
         // assumes that later drawn elements are above
@@ -180,7 +184,7 @@ impl UILayouter {
 
             // dont do interaction logic for elenents without id
             // EXCEPT for consuming hover which is done above
-            let Some(last_elem_id) = elem.scoped_id() else {
+            let Some(elem_id) = elem.scoped_id() else {
                 continue;
             };
 
@@ -188,7 +192,7 @@ impl UILayouter {
             let just_active = hovered && self.input.mouse_left_pressed;
             let was_active = self
                 .last_interaction_state
-                .get(&last_elem_id)
+                .get(&elem_id)
                 .map(|state| state.active)
                 .unwrap_or(false);
 
@@ -200,6 +204,14 @@ impl UILayouter {
 
             // pressed
             let clicked = hovered && was_active && self.input.mouse_left_released;
+
+            // focused
+            if !focus_consumed && clicked {
+                self.focused_elem = Some(elem_id.clone());
+                focus_consumed = true;
+            }
+
+            let focused = self.focused_elem.as_ref() == Some(elem_id.as_ref());
 
             // mouse pos
             let mouse_pos_relative = [
@@ -218,7 +230,7 @@ impl UILayouter {
             // interaction state
             let interaction_state = self
                 .last_interaction_state
-                .entry(last_elem_id.clone())
+                .entry(elem_id.clone())
                 .or_insert(InteractionState {
                     frame_index: 0,
                     active: false,
@@ -252,17 +264,23 @@ impl UILayouter {
 
             // final interaction return value
             self.interactions.insert(
-                last_elem_id.clone(),
+                elem_id.clone(),
                 Interaction {
                     clicked,
                     hovered,
                     active,
+                    focused,
                     mouse_pos_relative,
                     mouse_pos_relative_normalized,
                     hover_transition,
                     active_transition,
                 },
             );
+        }
+
+        // clear focus if needed
+        if !focus_consumed && self.input.mouse_left_released {
+            self.focused_elem = None;
         }
 
         // reset state
@@ -326,6 +344,7 @@ impl UILayouter {
                 clicked: false,
                 hovered: false,
                 active: false,
+                focused: false,
                 mouse_pos_relative: [0.0, 0.0],
                 mouse_pos_relative_normalized: [0.0, 0.0],
                 hover_transition: 0.0,

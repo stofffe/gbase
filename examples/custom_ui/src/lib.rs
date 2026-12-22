@@ -19,7 +19,9 @@ use gbase::{
     glam::{vec4, Vec4},
     input::{self, MouseButton},
     render::{self, SamplerBuilder},
-    time, wgpu, CallbackResult, Callbacks, Context,
+    time,
+    tracing::{self, trace},
+    wgpu, CallbackResult, Callbacks, Context,
 };
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
